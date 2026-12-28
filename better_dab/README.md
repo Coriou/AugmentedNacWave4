@@ -42,6 +42,8 @@ Photos taken in a real NAC Wave 4:
 
 > [!IMPORTANT]
 > Your NAC Wave 4 must already be rooted with SSH/SFTP access and running firmware **`44.07.33.32_NAC-r0`**. Always run `00_preflight_check.sh` and `01_backup.sh` first.
+>
+> **Prefer a guided tool?** You can also install this mod using **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** instead of running the manual SSH commands below.
 
 1. Copy `better_dab` (or extract `better_dab_release.tar.gz`) to `/tmp/better_dab` on the NAC (`scp -r better_dab root@192.168.4.2:/tmp/`).
 2. Connect via SSH (`ssh root@192.168.4.2`) and run:
@@ -110,6 +112,8 @@ Photos prises dans un véritable NAC Wave 4 :
 
 > [!IMPORTANT]
 > Le NAC Wave 4 doit être rooté (accès SSH/SFTP) sous firmware **`44.07.33.32_NAC-r0`**. Exécutez toujours `00_preflight_check.sh` et `01_backup.sh` avant toute installation.
+>
+> **Vous préférez un outil guidé ?** Vous pouvez également utiliser **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** pour l'installation au lieu des commandes SSH manuelles ci-dessous.
 
 1. Copiez `better_dab` (ou décompressez `better_dab_release.tar.gz`) dans `/tmp/better_dab` sur le NAC (`scp -r better_dab root@192.168.4.2:/tmp/`).
 2. En SSH (`ssh root@192.168.4.2`) :

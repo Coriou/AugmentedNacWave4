@@ -25,6 +25,8 @@ EXPECTED_SHA_QML_NONDS="2eae359acf02a5a5efcc26b1dbda0cab28dd70e90d50dca86561fa6a
 EXPECTED_SHA_QML_DS="d9644fbcb1bbcc9779cda89f57e043736ac414a327ad1ee86b82b06dc9862c1f"
 EXPECTED_SHA_QML_PRESET_NONDS="fc3f8471a6662c04bf341fe7ba35d2b06e19f60e7a3e2de6f10ada66a30db595"
 EXPECTED_SHA_QML_PRESET_DS="f1eeff532d137c562286d903bb983813a4b4762dcb11d3525a32c42c7787ee58"
+EXPECTED_SHA_FLI_STOCK="fa44b438501823997e20d8703157f36962932df6dd0d7ce04b0697b5f0c0f1da"
+EXPECTED_SHA_FLI_MOT="c55d4294ad376df5fd048e4c054259dab93ce3ee9519c7b5054af6ff98503b69"
 
 if [ "$(id -u)" -ne 0 ]; then
     echo "[ERREUR] Doit être exécuté en root."
@@ -206,6 +208,13 @@ mount_ovip_rw=0
 sync
 mount -o remount,ro / 2>/dev/null || true
 mount_root_rw=0
+
+# 5. Déploiement des firmwares DSP (stock -> backup persistant, MOT -> build/ pour Phase 2)
+verify_and_install "$TMP_DIR/DabApp_stock.fli" "$BACKUP_DIR/DabApp_stock.fli" "$EXPECTED_SHA_FLI_STOCK" 644
+mkdir -p "$MOD_DIR/build"
+verify_and_install "$TMP_DIR/DabApp_mot.fli" "$MOD_DIR/build/DabApp_mot.fli" "$EXPECTED_SHA_FLI_MOT" 644
+sync
+
 applied_ok=1
 
 # 5. Redémarrage propre avec filet kill-switch
