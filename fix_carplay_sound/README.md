@@ -4,6 +4,8 @@
 
 ## English
 
+> ☕ **Support the project:** [Buy me a coffee on Ko-fi](https://ko-fi.com/smeukinou)
+
 ### Executive summary
 
 **Fix CarPlay Sound** fixes the **overly quiet Siri and CarPlay navigation guidance** on **Continental NAC Wave4** (`44.07.33.32_NAC-r0` and `44.06.44.22_NAC-r0`). At the same volume setting, Siri and guidance voices become clearly audible, **without making CarPlay music louder** and **without changing the car's built-in voice volume**.
@@ -45,6 +47,8 @@ The module is installed from a computer connected to the same network as the NAC
 
 > [!IMPORTANT]
 > Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is `44.07.33.32_NAC-r0` or `44.06.44.22_NAC-r0` before changing anything.
+>
+> **Prefer a guided tool?** You can also install this mod using **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** instead of running the manual SSH commands below.
 
 #### 1. Copy the `fix_carplay_sound` folder to the NAC (SCP/SFTP)
 
@@ -111,9 +115,15 @@ reboot
 
 The installation, testing, and rollback procedures are described in the Installation section above.
 
+### Support
+
+If you find this project useful and would like to support its development, you can buy me a coffee on Ko-fi: **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
+
 ---
 
 ## Français
+
+> ☕ **Soutenir le projet :** [M'offrir un café sur Ko-fi](https://ko-fi.com/smeukinou)
 
 ### Résumé exécutif
 
@@ -155,6 +165,8 @@ Le module s'installe depuis un ordinateur connecté au même réseau que le NAC.
 
 > [!IMPORTANT]
 > Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware est bien `44.07.33.32_NAC-r0` ou `44.06.44.22_NAC-r0` avant toute modification.
+>
+> **Vous préférez un outil guidé ?** Vous pouvez également utiliser **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** pour l'installation au lieu des commandes SSH manuelles ci-dessous.
 
 #### 1. Copier le dossier `fix_carplay_sound` sur le NAC (SCP/SFTP)
 
@@ -220,3 +232,7 @@ reboot
 ### Documentation
 
 Les procédures d'installation, de test et de rollback sont décrites dans la section Installation ci-dessus.
+
+### Soutien
+
+Si vous trouvez ce projet utile et souhaitez soutenir son développement, vous pouvez m'offrir un café sur Ko-fi : **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.

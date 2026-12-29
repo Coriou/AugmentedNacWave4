@@ -6,6 +6,8 @@
 
 ## English
 
+> ☕ **Support the project:** [Buy me a coffee on Ko-fi](https://ko-fi.com/smeukinou)
+
 ### Executive summary
 
 **Better i-Cockpit CarPlay** unlocks true **dual-screen Apple CarPlay** and **native Turn-by-Turn (TBT)** on **Continental NAC Wave 4** (ideal alongside [`extended_carplay`](../extended_carplay/README.md) for a full `1920×720` central display). Your iPhone projects a dedicated CarPlay navigation stream directly into the **i-Cockpit instrument cluster** while keeping CarPlay on the main screen.
@@ -150,9 +152,15 @@ All runtime options can be adjusted in `/etc/better_icockpit_cp.conf`. Changes t
 | `tbt_eta_enabled` | `1` | `1` = displays ETA and remaining distance to destination on the cluster (remains active even when `tbt_enabled=0`). |
 | `tbt_min_interval_ms` | `200` | Minimum interval in milliseconds between Turn-by-Turn updates sent to the cluster. |
 
+### Support
+
+If you find this project useful and would like to support its development, you can buy me a coffee on Ko-fi: **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
+
 ---
 
 ## Français
+
+> ☕ **Soutenir le projet :** [M'offrir un café sur Ko-fi](https://ko-fi.com/smeukinou)
 
 ### Résumé exécutif
 
@@ -296,3 +304,7 @@ Tous les réglages sont centralisés dans `/etc/better_icockpit_cp.conf`. Les mo
 | `tbt_enabled` | `auto` | Ne concerne **que** la vue *Navigation / Full* (`auto` = `0` sur Cirocco, `1` sur Visteon ; `1` = active les instructions Turn-by-Turn natives ; `0` = les désactive en vue *Navigation / Full* et bascule CarPlay sur `carplay_cluster_url_notbt`). Les autres vues (*Personnel*, *Popup*, *Conduite / Cadrans*) conservent **toujours** le Turn-by-Turn natif actif. |
 | `tbt_eta_enabled` | `1` | `1` = affiche l'heure d'arrivée (ETA) et la distance restante jusqu'à destination (reste actif même si `tbt_enabled=0`). |
 | `tbt_min_interval_ms` | `200` | Intervalle minimum en millisecondes entre deux rafraîchissements des trames Turn-by-Turn. |
+
+### Soutien
+
+Si vous trouvez ce projet utile et souhaitez soutenir son développement, vous pouvez m'offrir un café sur Ko-fi : **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.

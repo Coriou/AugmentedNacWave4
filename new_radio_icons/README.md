@@ -4,6 +4,8 @@
 
 ## English
 
+> ☕ **Support the project:** [Buy me a coffee on Ko-fi](https://ko-fi.com/smeukinou)
+
 ### Executive summary
 
 **New Radio Icons** gives your **Continental NAC Wave 4** **587 French radio station logos** for the radio screen. They cover the **94 stock French stations** plus many additional **DAB+ and FM stations**, including Lovely, Voltage, Antinéa Radio, France Maghreb 2, Radio Pitchoun, Radio Bonheur, FG Chic, Maxximum, Radio Monaco, Radio J, and more. Each station has a PNG and a TGA version in the exact size the radio screen already uses.
@@ -48,6 +50,8 @@ This module is a little different from the others: it only replaces image files,
 
 > [!IMPORTANT]
 > Your NAC Wave 4 must already be rooted with SSH/SFTP access. On the NAC, the radio logo storage is read-only by default, which is why the logos are first copied to `/tmp` and then installed from the terminal.
+>
+> **Prefer a guided tool?** You can also install this mod using **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** instead of following the manual steps below.
 
 #### 1. Copy the `FRA` logo folder to the NAC (SCP/SFTP)
 
@@ -129,9 +133,15 @@ reboot
 
 - [preview.html](preview.html) — browser preview of all logos.
 
+### Support
+
+If you find this project useful and would like to support its development, you can buy me a coffee on Ko-fi: **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
+
 ---
 
 ## Français
+
+> ☕ **Soutenir le projet :** [M'offrir un café sur Ko-fi](https://ko-fi.com/smeukinou)
 
 ### Résumé exécutif
 
@@ -177,6 +187,8 @@ Ce module est un peu différent des autres : il remplace uniquement des fichiers
 
 > [!IMPORTANT]
 > Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Sur le NAC, le stockage des logos radio est en lecture seule par défaut ; c'est pourquoi les logos sont d'abord copiés dans `/tmp`, puis installés depuis le terminal.
+>
+> **Vous préférez un outil guidé ?** Vous pouvez également utiliser **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** pour l'installation au lieu des étapes manuelles ci-dessous.
 
 #### 1. Copier le dossier de logos `FRA` sur le NAC (SCP/SFTP)
 
@@ -257,3 +269,7 @@ reboot
 ### Documentation
 
 - [preview.html](preview.html) — aperçu navigateur de tous les logos.
+
+### Soutien
+
+Si vous trouvez ce projet utile et souhaitez soutenir son développement, vous pouvez m'offrir un café sur Ko-fi : **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.

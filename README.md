@@ -4,6 +4,8 @@
 
 ## English
 
+> ☕ **Support the project:** [Buy me a coffee on Ko-fi](https://ko-fi.com/smeukinou)
+
 ### Executive summary
 
 **AugmentedNacWave4** is a set of optional, reversible improvements for **PSA Continental NAC Wave 4** car infotainment systems. Each improvement solves one concrete annoyance in the car — camera image quality, CarPlay screen size, dual-screen CarPlay in the i-Cockpit cluster, CarPlay voice volume, traffic information, DAB+ radio experience, or radio station logos — without taking over the system or changing how the car normally behaves.
@@ -108,9 +110,15 @@ For installers and advanced users, detailed technical references are available i
 - Root access and tooling: [ludwig-v/open-my-nac](https://github.com/ludwig-v/open-my-nac)
 - Provided as-is for educational and personal customization purposes. Modifying your vehicle's infotainment system carries inherent risk — always verify compatibility and keep backups.
 
+### Support
+
+If you find this project useful and would like to support its development, you can buy me a coffee on Ko-fi: **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
+
 ---
 
 ## Français
+
+> ☕ **Soutenir le projet :** [M'offrir un café sur Ko-fi](https://ko-fi.com/smeukinou)
 
 ### Résumé exécutif
 
@@ -215,3 +223,7 @@ Pour les installateurs et utilisateurs avancés, les références techniques dé
 
 - Accès root et outillage : [ludwig-v/open-my-nac](https://github.com/ludwig-v/open-my-nac)
 - Fourni tel quel à des fins éducatives et de personnalisation personnelle. La modification du système multimédia de votre véhicule comporte des risques inhérents — vérifiez toujours la compatibilité et conservez des sauvegardes.
+
+### Soutien
+
+Si vous trouvez ce projet utile et souhaitez soutenir son développement, vous pouvez m'offrir un café sur Ko-fi : **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.

@@ -4,6 +4,8 @@
 
 ## English
 
+> ☕ **Support the project:** [Buy me a coffee on Ko-fi](https://ko-fi.com/smeukinou)
+
 ### Executive summary
 
 **Extended CarPlay** lets **Apple CarPlay fill the whole 10" Wide-HD screen** on a **Continental NAC Wave 4** instead of leaving the two climate sidebars visible on the left and right. You get a wider, more comfortable map and app view while CarPlay is displayed. The physical *Phone* button also opens the **CarPlay main page/dashboard** instead of forcing the phone app.
@@ -45,6 +47,8 @@ The module is installed from a computer connected to the same network as the NAC
 
 > [!IMPORTANT]
 > Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is one of the supported versions (`44.07.33.32_NAC-r0`, `44.06.44.22_NAC-r0` or `42.03.33.42_NAC-r0`) before changing anything.
+>
+> **Prefer a guided tool?** You can also install this mod using **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** instead of running the manual SSH commands below.
 
 #### 1. Copy the `extended_carplay` folder to the NAC (SCP/SFTP)
 
@@ -119,9 +123,15 @@ reboot
 - [ARCHITECTURE.md](ARCHITECTURE.md) — technical analysis for advanced users (French).
 - [ICOCKPIT_CLUSTER_VIDEO.md](ICOCKPIT_CLUSTER_VIDEO.md) — notes on the i-Cockpit cluster video behaviour (French).
 
+### Support
+
+If you find this project useful and would like to support its development, you can buy me a coffee on Ko-fi: **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
+
 ---
 
 ## Français
+
+> ☕ **Soutenir le projet :** [M'offrir un café sur Ko-fi](https://ko-fi.com/smeukinou)
 
 ### Résumé exécutif
 
@@ -164,6 +174,8 @@ Le module s'installe depuis un ordinateur connecté au même réseau que le NAC.
 
 > [!IMPORTANT]
 > Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware fait partie des versions prises en charge (`44.07.33.32_NAC-r0`, `44.06.44.22_NAC-r0` ou `42.03.33.42_NAC-r0`) avant toute modification.
+>
+> **Vous préférez un outil guidé ?** Vous pouvez également utiliser **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** pour l'installation au lieu des commandes SSH manuelles ci-dessous.
 
 #### 1. Copier le dossier `extended_carplay` sur le NAC (SCP/SFTP)
 
@@ -237,3 +249,7 @@ reboot
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — analyse technique pour utilisateurs avancés (en français).
 - [ICOCKPIT_CLUSTER_VIDEO.md](ICOCKPIT_CLUSTER_VIDEO.md) — notes sur le comportement vidéo du combiné i-Cockpit (en français).
+
+### Soutien
+
+Si vous trouvez ce projet utile et souhaitez soutenir son développement, vous pouvez m'offrir un café sur Ko-fi : **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.

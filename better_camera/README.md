@@ -4,6 +4,8 @@
 
 ## English
 
+> ☕ **Support the project:** [Buy me a coffee on Ko-fi](https://ko-fi.com/smeukinou)
+
 ### Executive summary
 
 **Better Camera** improves the image from the **VisioPark 1 and VisioPark 2** reversing/parking cameras on a **Continental NAC Wave 4**. The picture is more vibrant and more contrasted, with better black handling and saturation. This gives the image a more modern look and a stronger impression of quality, directly on the camera screen.
@@ -71,6 +73,8 @@ The module is installed from a computer connected to the same network as the NAC
 
 > [!IMPORTANT]
 > Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is `44.07.33.32_NAC-r0` or `44.06.44.22_NAC-r0` before changing anything.
+>
+> **Prefer a guided tool?** You can also install this mod using **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** instead of running the manual SSH commands below.
 
 #### 1. Copy the `better_camera` folder to the NAC (SCP/SFTP)
 
@@ -168,9 +172,15 @@ reboot
 - [USER_GUIDE.md](USER_GUIDE.md) — full guide to every picture setting and recommended profiles (French).
 - [ARCHITECTURE.md](ARCHITECTURE.md) — technical analysis for advanced users (French).
 
+### Support
+
+If you find this project useful and would like to support its development, you can buy me a coffee on Ko-fi: **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
+
 ---
 
 ## Français
+
+> ☕ **Soutenir le projet :** [M'offrir un café sur Ko-fi](https://ko-fi.com/smeukinou)
 
 ### Résumé exécutif
 
@@ -237,6 +247,8 @@ Le module s'installe depuis un ordinateur connecté au même réseau que le NAC.
 
 > [!IMPORTANT]
 > Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware est bien `44.07.33.32_NAC-r0` ou `44.06.44.22_NAC-r0` avant toute modification.
+>
+> **Vous préférez un outil guidé ?** Vous pouvez également utiliser **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** pour l'installation au lieu des commandes SSH manuelles ci-dessous.
 
 #### 1. Copier le dossier `better_camera` sur le NAC (SCP/SFTP)
 
@@ -333,3 +345,7 @@ reboot
 
 - [USER_GUIDE.md](USER_GUIDE.md) — guide complet de chaque réglage d'image et des profils recommandés (en français).
 - [ARCHITECTURE.md](ARCHITECTURE.md) — analyse technique pour utilisateurs avancés (en français).
+
+### Soutien
+
+Si vous trouvez ce projet utile et souhaitez soutenir son développement, vous pouvez m'offrir un café sur Ko-fi : **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.

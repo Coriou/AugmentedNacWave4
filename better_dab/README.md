@@ -6,6 +6,8 @@
 
 ## English
 
+> ☕ **Support the project:** [Buy me a coffee on Ko-fi](https://ko-fi.com/smeukinou)
+
 ### Executive summary
 
 **Better DAB** upgrades the **Continental NAC Wave 4** (`44.07.33.32_NAC-r0` and `44.06.44.22_NAC-r0`) Radio experience for both **non-DS (Peugeot / Citroën / Opel)** and **DS** universes, on both `800×480` and `1280×720` WHD screens:
@@ -72,9 +74,15 @@ Photos taken in a real NAC Wave 4:
    # Add --restore-dsp to also reflash the stock TI DRA416 DSP firmware
    ```
 
+### Support
+
+If you find this project useful and would like to support its development, you can buy me a coffee on Ko-fi: **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
+
 ---
 
 ## Français
+
+> ☕ **Soutenir le projet :** [M'offrir un café sur Ko-fi](https://ko-fi.com/smeukinou)
 
 ### Présentation
 
@@ -148,3 +156,7 @@ Photos prises dans un véritable NAC Wave 4 :
 make all audit test installer package
 ```
 - `make package` génère `better_dab_payload.tar.gz`, `better_dab_payload.tar.gz.prod` (chiffrée AES-256-CBC via `/proc/version`, sans packing binaire) et `better_dab_release.tar.gz`.
+
+### Soutien
+
+Si vous trouvez ce projet utile et souhaitez soutenir son développement, vous pouvez m'offrir un café sur Ko-fi : **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
