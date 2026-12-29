@@ -6,46 +6,33 @@
 
 > ☕ **Support the project:** [Buy me a coffee on Ko-fi](https://ko-fi.com/smeukinou)
 
-### Executive summary
+**Better Camera** improves the reversing and parking camera image on **VisioPark 1 and VisioPark 2** units running **Continental NAC Wave 4**. It boosts contrast, vibrance, and black levels, cleans up interlacing, and unlocks fullscreen display on wide screens.
 
-**Better Camera** improves the image from the **VisioPark 1 and VisioPark 2** reversing/parking cameras on a **Continental NAC Wave 4**. The picture is more vibrant and more contrasted, with better black handling and saturation. This gives the image a more modern look and a stronger impression of quality, directly on the camera screen.
-
-- **Stability:** the factory system is left in place. The module checks compatibility before installation, keeps a backup, and can be removed cleanly to restore the original camera image — without restarting the whole system.
-- **Performance:** the default mode is the new fast high-quality mode. It uses **much less graphics power** than the previous enhanced mode, so the camera stays fluid. Turning sharpening off also avoids unnecessary work on VisioPark 2.
-- **No side effects:** the factory menus, climate sidebars, parking sensors, and other driving functions stay untouched.
+The original system files stay intact: the module checks firmware compatibility first, keeps a backup, and can be rolled back without rebooting the NAC. Its default fast mode uses less GPU power than earlier enhanced modes to hold 30 FPS, and factory menus, parking sensors, and driving functions keep working as usual.
 
 ![Better Camera split comparison in a real NAC Wave 4](../screenshots/better_camera.jpg)
 
-### Latest changes
+### Changelog
 
-- **2026-12-29:**
-  - **Firmware `44.06.44.22_NAC-r0` support:** automatic firmware profile detection (`44.07.33.32_NAC-r0` and `44.06.44.22_NAC-r0`) and dedicated `DRIVE_0158SkinLogic.qml` variant for `44.06` (without 44.07-only `gsrv2Presence` properties).
-- **2026-12-26:**
-  - **Fix for the Park Assist view in fullscreen:** removes the black bars during active Park Assist maneuvers (`DRIVE_0166`, `DRIVE_0167`, `DRIVE_3644`, `DRIVE_3783`), hides the two climate sidebars in Park Assist mode, and keeps the 360° panel and all Park Assist guidance overlays properly aligned in `1920×720` (`fullscreen=2` & `fullscreen=1`).
-- **2026-12-23:**
-  - **Massive speed improvement (up to +50% FPS — solid 30 FPS in fullscreen):** fullscreen rendering is dramatically faster on VisioPark 2, jumping from 15–20 FPS up to a rock-solid **30 FPS** even with sharpening (`sharp` + `rcas=70`) and full color grading enabled.
-  - **New default configuration (`fullscreen=2`, `shader=sharp`, `rcas=70`, `light_360=1`):** delivers sharper fullscreen picture quality at a locked **30 FPS**.
-  - **New tuning options:** added `fullscreen=2` (fast fullscreen), `light_360` (lighter processing on the 360° panel), and `rcas_taps` (`2` or `3` taps for sharpening).
-- **2026-12-22:**
-  - **Fullscreen on wide displays (VisioPark 1 & VisioPark 2):** hides the two climate sidebars while the camera is active, widens the main view while keeping **100% of the camera image visible (no cropping)**, keeps the 360° panel at its native size with aligned car/radar overlays and accurate trajectory guidelines, and stays smooth at **30 FPS**.
-  - **Double-click Car piano key → Front Camera (VisioPark 2):** press the physical Car piano key twice quickly to open the front camera directly; a single press still opens the Car menu as usual.
-  - **Fixed VisioPark 1 color artifacts on 360° and zoomed views.**
-  - **Updated defaults** for fluid **30 FPS** rendering with stronger contrast, vibrance, and limited-range expansion.
+- **2026-12-29:** added `44.06.44.22_NAC-r0` firmware detection and a `44.06` variant of `DRIVE_0158SkinLogic.qml` (without 44.07-only `gsrv2Presence` properties).
+- **2026-12-26:** removed black bars during active Park Assist maneuvers (`DRIVE_0166`, `DRIVE_0167`, `DRIVE_3644`, `DRIVE_3783`), hid climate sidebars in Park Assist mode, and aligned the 360° panel and guidance overlays in `1920×720` (`fullscreen=2` & `fullscreen=1`).
+- **2026-12-23:** raised VisioPark 2 fullscreen rendering from 15–20 FPS to 30 FPS with sharpening (`shader=sharp`, `rcas=70`) and color grading enabled; set new defaults (`fullscreen=2`, `shader=sharp`, `rcas=70`, `light_360=1`) and added `fullscreen=2`, `light_360`, and `rcas_taps` (`2` or `3`).
+- **2026-12-22:** added wide-display fullscreen for VisioPark 1 & 2 (hides both climate sidebars with no cropping and keeps the 360° panel and trajectory lines aligned at 30 FPS), double-click Car piano key to open the front camera on VisioPark 2 (`double_click_camera=1`), fixed VisioPark 1 color artifacts on 360° and zoomed views, and updated defaults.
 
-### What you can adjust in the car
+### Adjustable settings
 
-- **Picture mode:** fast high-quality, sharp, detail-focused, or original factory rendering.
-- **Sharpness:** adaptive sharpening, or off if you prefer a softer image.
-- **Contrast, vibrance, and black level:** fine-tune the image to your taste.
-- **Denoising and range expansion:** optional edge-preserving denoise and limited-range correction.
-- **Deinterlacing:** several levels to clean up moving lines and comb artifacts.
-- **Side-by-side comparison:** display the original and enhanced images together to see the difference live.
-- **VisioPark 1:** higher-resolution view and 360° view kept active at standstill.
-- **VisioPark 2:** improved rendering of the external camera feed.
+- Picture mode: fast high-quality, sharp, detail-focused, or stock rendering.
+- Sharpness: adaptive RCAS sharpening, or off for a softer look.
+- Contrast, vibrance, and black level: tunable to taste.
+- Denoising and range expansion: optional edge-preserving denoise and limited-range correction.
+- Deinterlacing: several levels to clean up moving lines and comb artifacts.
+- Side-by-side split view: compare the stock feed and the enhanced image live.
+- VisioPark 1: higher-resolution view and 360° view kept active at standstill.
+- VisioPark 2: improved external camera feed rendering.
 
 ### Screenshots
 
-Real capture in a NAC Wave 4, with the live split comparison (the yellow vertical line separates the original feed on the left from the enhanced rendering on the right):
+Live split comparison in a NAC Wave 4 (the yellow line separates the stock feed on the left from the enhanced image on the right):
 
 ![Better Camera split view in a real NAC Wave 4](../screenshots/better_camera.jpg)
 
@@ -55,78 +42,73 @@ Fullscreen mode on a wide display (climate sidebars hidden, 360° panel on the r
 
 - [screenshots/better_camera.jpg](../screenshots/better_camera.jpg)
 - [screenshots/better_camera2.png](../screenshots/better_camera2.png)
-- See the [screenshots gallery](../screenshots/) and the visual comparison boards in [`examples/`](examples/):
+- See the [screenshots gallery](../screenshots/) and comparison boards in [`examples/`](examples/):
   - [vp1_comparison_grid.png](examples/vp1_comparison_grid.png)
   - [vp2_comparison_grid.png](examples/vp2_comparison_grid.png)
   - [vp2_grading_comparison.png](examples/vp2_grading_comparison.png)
   - [vp2_split_preview.png](examples/vp2_split_preview.png)
 
-### Good to know
+### Notes
 
-- **Target firmware:** verified for **`44.07.33.32_NAC-r0`** and **`44.06.44.22_NAC-r0`**. Run the compatibility check before installation.
-- **Compatibility with other camera tools:** this module is designed for VisioPark 1/2 parking camera systems. It is independent of single-camera tools.
-- **Reversibility:** no original system file is overwritten. The rollback restores the original camera rendering immediately, without a full restart.
+- Verified on firmwares **`44.07.33.32_NAC-r0`** and **`44.06.44.22_NAC-r0`**. Run the preflight check before installing.
+- Designed for VisioPark 1/2 parking camera systems; independent of single-camera tools.
+- No stock system file is overwritten. Rollback restores the original camera immediately without a full reboot.
 
 ### Installation and Configuration
 
-The module is installed from a computer connected to the same network as the NAC. You only need to copy the module folder to the NAC with a file-transfer client, then run the provided scripts in order.
-
 > [!IMPORTANT]
-> Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is `44.07.33.32_NAC-r0` or `44.06.44.22_NAC-r0` before changing anything.
+> Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script verifies that the firmware is `44.07.33.32_NAC-r0` or `44.06.44.22_NAC-r0` before changing anything.
 >
 > **Prefer a guided tool?** You can also install this mod using **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** instead of running the manual SSH commands below.
 
-#### 1. Copy the `better_camera` folder to the NAC (SCP/SFTP)
+#### 1. Copy `better_camera` to the NAC (SCP/SFTP)
 
-1. Get the project on your computer: either **download the ZIP** from GitHub ([AugmentedNacWave4](https://github.com/smeukinou/AugmentedNacWave4) → **Code → Download ZIP**) and extract it, or clone it with `git clone https://github.com/smeukinou/AugmentedNacWave4.git`. Keep the `better_camera` folder and its `scripts` subfolder together.
-2. Install and open [WinSCP](https://winscp.net/) (free, Windows). On macOS or Linux, use FileZilla or the `scp` command.
-3. Create a session with:
-   - **File protocol:** `SCP` (or `SFTP`)
-   - **Host name:** the IP address of your NAC (normally `192.168.4.2`)
-   - **Port number:** `22`
-   - **User name:** `root`
-   - **Password:** your NAC root password
-4. Click **Login** and accept the host key if prompted.
-5. On the right side (the NAC), open `/tmp`. On the left side (your computer), open the project folder, then drag and drop the `better_camera` folder into `/tmp`. You should see `/tmp/better_camera/scripts/` on the NAC.
-   - Command-line equivalent: `scp -r better_camera root@192.168.4.2:/tmp/`
+1. Download the ZIP from GitHub ([AugmentedNacWave4](https://github.com/smeukinou/AugmentedNacWave4) → **Code → Download ZIP**) and extract it, or clone with `git clone https://github.com/smeukinou/AugmentedNacWave4.git`. Keep `better_camera` and its `scripts` subfolder together.
+2. Open [WinSCP](https://winscp.net/) (Windows), or FileZilla / `scp` on macOS or Linux.
+3. Connect with:
+   - File protocol: `SCP` (or `SFTP`)
+   - Host name: your NAC IP (usually `192.168.4.2`)
+   - Port: `22`
+   - User: `root`
+   - Password: your NAC root password
+4. Copy the `better_camera` folder into `/tmp` on the NAC so you have `/tmp/better_camera/scripts/`.
+   - CLI equivalent: `scp -r better_camera root@192.168.4.2:/tmp/`
 
 #### 2. Open a terminal on the NAC
 
-In WinSCP, use **Commands → Open Terminal** (or `Ctrl+T` and accept PuTTY), or connect with any SSH client to `root@192.168.4.2`.
+In WinSCP, use **Commands → Open Terminal** (`Ctrl+T`), or SSH into `root@192.168.4.2`.
 
-#### 3. Run the installation steps in order
+#### 3. Run the installation scripts in order
 
 ```sh
 cd /tmp/better_camera/scripts
 chmod +x *
 ```
 
-Then run the scripts one by one:
-
-1. **Compatibility check (read-only):**
+1. Compatibility check (read-only):
    ```sh
    ./00_preflight_check.sh
    ```
    Continue only if the last line is `PREFLIGHT OK`.
-2. **Backup:** saves the original service file in `/Data/mnt-wt/better_camera_backup`.
+2. Backup (saved to `/Data/mnt-wt/better_camera_backup`):
    ```sh
    ./01_backup.sh
    ```
-3. **Installation:** installs the enhancement and restarts the parking camera service automatically (no reboot needed):
+3. Install and restart the parking camera service (no reboot needed):
    ```sh
    ./02_apply_better_camera.sh
    ```
    Wait for `Better Camera installé avec succès`.
 
-Engage reverse or parking camera to check the image. You can also inspect the log:
+Engage reverse or the parking camera to check the image. You can also check the log:
 
 ```sh
 cat /tmp/better_camera.log
 ```
 
-#### 4. Configuration (optional and adjustable at any time)
+#### 4. Configuration (optional)
 
-Settings are stored in `/etc/better_camera.conf`. To change them, edit the values in the block below, then copy-paste the whole block into the terminal (it writes the file, protects it again, and restarts the camera service without rebooting):
+Settings live in `/etc/better_camera.conf`. Edit the values below and paste the block into the terminal to apply them and restart the camera service:
 
 ```sh
 mount -o remount,rw /
@@ -156,11 +138,11 @@ mount -o remount,ro /
 systemctl restart ovip-parking-aid.service
 ```
 
-Every setting (picture modes, sharpness, contrast, vibrance, black level, deinterlacing, split comparison) is explained in [USER_GUIDE.md](USER_GUIDE.md). Set `trace=0` if you no longer need `/tmp/better_camera.log`.
+Every setting and recommended profile is documented in [USER_GUIDE.md](USER_GUIDE.md) (French). Set `trace=0` when you no longer need `/tmp/better_camera.log`.
 
-#### Rollback (restore the original camera)
+#### Rollback
 
-`01_backup.sh` also saves a persistent copy of `99_rollback.sh` in `/Data/mnt-wt/better_camera_backup/`, so you can roll back at any time even after `/tmp` is cleared (no need to re-upload the installer folder):
+`01_backup.sh` stores a persistent copy of `99_rollback.sh` in `/Data/mnt-wt/better_camera_backup/`, so you can roll back even after `/tmp` is cleared:
 
 ```sh
 sh /Data/mnt-wt/better_camera_backup/99_rollback.sh
@@ -169,12 +151,12 @@ reboot
 
 ### Documentation
 
-- [USER_GUIDE.md](USER_GUIDE.md) — full guide to every picture setting and recommended profiles (French).
-- [ARCHITECTURE.md](ARCHITECTURE.md) — technical analysis for advanced users (French).
+- [USER_GUIDE.md](USER_GUIDE.md) — picture settings and recommended profiles (French).
+- [ARCHITECTURE.md](ARCHITECTURE.md) — technical details (French).
 
 ### Support
 
-If you find this project useful and would like to support its development, you can buy me a coffee on Ko-fi: **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
+If this mod is useful to you, you can support the project on Ko-fi: **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
 
 ---
 
@@ -182,44 +164,33 @@ If you find this project useful and would like to support its development, you c
 
 > ☕ **Soutenir le projet :** [M'offrir un café sur Ko-fi](https://ko-fi.com/smeukinou)
 
-### Résumé exécutif
+**Better Camera** améliore l'image des caméras de recul et de stationnement **VisioPark 1 et VisioPark 2** sur **Continental NAC Wave 4**. Le module renforce le contraste, la vibrance et les noirs, réduit les artefacts d'entrelacement et active le plein écran sur dalle large.
 
-**Better Camera** améliore l'image des caméras de recul/stationnement **VisioPark 1 et VisioPark 2** d'un **Continental NAC Wave 4**. L'image est plus vibrante et plus contrastée, avec une meilleure gestion des noirs et de la saturation. Elle est ainsi perçue comme plus moderne, avec un meilleur ressenti de qualité, directement sur l'écran caméra.
-
-- **Stabilité :** le système d'origine est conservé. Le module vérifie la compatibilité avant l'installation, garde une sauvegarde et peut être retiré proprement pour restaurer l'image caméra d'origine — sans redémarrer tout le système.
-- **Performance :** le mode par défaut est le nouveau mode rapide de haute qualité. Il consomme **bien moins de ressources graphiques** que le mode amélioré précédent, ce qui garde la caméra fluide. Désactiver la netteté évite aussi un travail inutile sur VisioPark 2.
-- **Absence d'effets de bord :** les menus d'origine, les bandeaux de climatisation, les radars de stationnement et les autres fonctions de conduite restent intacts.
+Les fichiers système d'origine restent intacts : le module vérifie la compatibilité avant d'installer, conserve une sauvegarde et peut être retiré sans redémarrer tout le NAC. Le mode rapide par défaut consomme moins de ressources GPU que les modes précédents pour tenir 30 FPS, et les menus, radars et aides à la conduite restent inchangés.
 
 ![Comparaison Better Camera dans un vrai NAC Wave 4](../screenshots/better_camera.jpg)
 
-### Derniers changements
+### Historique
 
-- **26/12/2026 :**
-  - **Fix pour la vue Park Assist en plein écran :** suppression des bandes noires pendant les manœuvres Park Assist (`DRIVE_0166`, `DRIVE_0167`, `DRIVE_3644`, `DRIVE_3783`), masquage des deux bandeaux latéraux de climatisation et alignement du panneau 360° ainsi que de toutes les indications Park Assist en `1920×720` (`fullscreen=2` et `fullscreen=1`).
-- **23/12/2026 :**
-  - **Amélioration massive de la vitesse (jusqu'à +50 % de FPS — 30 FPS constants en plein écran) :** le rendu plein écran en VisioPark 2 passe de 15–20 FPS à **30 FPS constants**, y compris avec l'accentuation de netteté (`sharp` + `rcas=70`) et la colorimétrie complète activées.
-  - **Nouvelle configuration par défaut (`fullscreen=2`, `shader=sharp`, `rcas=70`, `light_360=1`) :** offre une image plein écran nettement plus piquée tout en maintenant **30 FPS** sans ralentissement.
-  - **Nouvelles options de réglage :** ajout de `fullscreen=2` (plein écran rapide), `light_360` (traitement allégé sur le panneau 360°) et `rcas_taps` (`2` ou `3` pour la netteté).
-- **22/12/2026 :**
-  - **Plein écran sur dalle large (VisioPark 1 et VisioPark 2) :** masque les deux bandeaux latéraux de climatisation pendant l'affichage de la caméra, élargit la vue principale tout en gardant **100 % de l'image visible (aucun rognage)**, conserve le panneau 360° à sa taille d'origine avec les aides visuelles et lignes de trajectoire alignées, et reste fluide à **30 FPS**.
-  - **Double-clic sur la touche piano Voiture → Caméra avant (VisioPark 2) :** appuyer deux fois rapidement sur la touche piano physique Voiture ouvre directement la caméra avant ; un appui simple continue d'ouvrir le menu Voiture comme d'origine.
-  - **Correction des défauts de couleurs en VisioPark 1 sur les vues 360° et zoomée.**
-  - **Nouveaux réglages par défaut** pour une fluidité constante à **30 FPS** avec un rendu plus contrasté et vibrant.
+- **29/12/2026 :** détection automatique du firmware `44.06.44.22_NAC-r0` et variante `44.06` de `DRIVE_0158SkinLogic.qml` (sans les propriétés spécifiques à la `44.07`).
+- **26/12/2026 :** suppression des bandes noires pendant les manœuvres Park Assist (`DRIVE_0166`, `DRIVE_0167`, `DRIVE_3644`, `DRIVE_3783`), masquage des bandeaux de climatisation en mode Park Assist et alignement du panneau 360° et des aides en `1920×720` (`fullscreen=2` et `fullscreen=1`).
+- **23/12/2026 :** passage de 15–20 FPS à 30 FPS constants en plein écran sur VisioPark 2 avec netteté (`shader=sharp`, `rcas=70`) et colorimétrie activées ; nouveaux réglages par défaut (`fullscreen=2`, `shader=sharp`, `rcas=70`, `light_360=1`) et options `fullscreen=2`, `light_360` et `rcas_taps` (`2` ou `3`).
+- **22/12/2026 :** plein écran sur dalle large pour VisioPark 1 et 2 (masquage des deux bandeaux de climatisation sans rognage, panneau 360° et lignes de trajectoire alignés à 30 FPS), double-clic sur la touche piano Voiture pour ouvrir la caméra avant sur VisioPark 2 (`double_click_camera=1`), correction des défauts de couleurs VisioPark 1 sur les vues 360° et zoomée.
 
-### Ce que vous pouvez régler dans la voiture
+### Réglages disponibles
 
-- **Mode d'image :** rapide haute qualité, net, orienté détails, ou rendu d'origine.
-- **Netteté :** netteté adaptative, ou désactivée si vous préférez une image plus douce.
-- **Contraste, vibrance et niveau de noir :** réglage fin de l'image selon vos préférences.
-- **Débruitage et extension de plage :** débruitage adaptatif optionnel et correction de plage limitée.
-- **Désentrelacement :** plusieurs niveaux pour nettoyer les lignes en mouvement et les artefacts de peigne.
-- **Comparaison côte à côte :** affiche l'image d'origine et l'image améliorée ensemble pour voir la différence en direct.
-- **VisioPark 1 :** vue en meilleure résolution et vue 360° maintenue active à l'arrêt.
-- **VisioPark 2 :** meilleur rendu du flux de la caméra externe.
+- Mode d'image : rapide haute qualité, net, orienté détails, ou rendu d'origine.
+- Netteté : RCAS adaptatif, ou désactivé pour une image plus douce.
+- Contraste, vibrance et niveau de noir : ajustables selon vos préférences.
+- Débruitage et extension de plage : débruitage adaptatif optionnel et correction de plage limitée.
+- Désentrelacement : plusieurs niveaux pour atténuer les effets de peigne sur les lignes en mouvement.
+- Comparaison côte à côte : affiche l'image d'origine et l'image traitée en direct.
+- VisioPark 1 : vue en meilleure résolution et vue 360° maintenue active à l'arrêt.
+- VisioPark 2 : meilleur rendu du flux de la caméra externe.
 
 ### Captures d'écran
 
-Capture réelle dans un NAC Wave 4, avec la comparaison en direct en mode split (la ligne verticale jaune sépare le flux d'origine à gauche du rendu amélioré à droite) :
+Comparaison en direct en mode split (la ligne verticale jaune sépare le flux d'origine à gauche du rendu amélioré à droite) :
 
 ![Comparaison Better Camera dans un vrai NAC Wave 4](../screenshots/better_camera.jpg)
 
@@ -235,72 +206,67 @@ Mode plein écran sur dalle large (bandeaux de climatisation masqués, panneau 3
   - [vp2_grading_comparison.png](examples/vp2_grading_comparison.png)
   - [vp2_split_preview.png](examples/vp2_split_preview.png)
 
-### Bon à savoir
+### À savoir
 
-- **Firmware cible :** vérifié pour **`44.07.33.32_NAC-r0`** et **`44.06.44.22_NAC-r0`**. Lancez la vérification de compatibilité avant l'installation.
-- **Compatibilité avec les autres outils caméra :** ce module est prévu pour les systèmes de caméra de stationnement VisioPark 1/2. Il est indépendant des outils pour caméra simple.
-- **Réversibilité :** aucun fichier système d'origine n'est écrasé. Le rollback restaure immédiatement le rendu caméra d'origine, sans redémarrage complet.
+- Vérifié sur les firmwares **`44.07.33.32_NAC-r0`** et **`44.06.44.22_NAC-r0`**. Lancez la vérification de compatibilité avant l'installation.
+- Prévu pour les systèmes VisioPark 1/2 ; indépendant des outils pour caméra simple.
+- Aucun fichier système d'origine n'est écrasé. Le rollback restaure le rendu d'origine immédiatement, sans redémarrage complet.
 
 ### Installation et configuration
-
-Le module s'installe depuis un ordinateur connecté au même réseau que le NAC. Il suffit de copier le dossier du module sur le NAC avec un client de transfert de fichiers, puis d'exécuter les scripts fournis dans l'ordre.
 
 > [!IMPORTANT]
 > Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware est bien `44.07.33.32_NAC-r0` ou `44.06.44.22_NAC-r0` avant toute modification.
 >
 > **Vous préférez un outil guidé ?** Vous pouvez également utiliser **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** pour l'installation au lieu des commandes SSH manuelles ci-dessous.
 
-#### 1. Copier le dossier `better_camera` sur le NAC (SCP/SFTP)
+#### 1. Copier `better_camera` sur le NAC (SCP/SFTP)
 
-1. Récupérez le projet sur votre ordinateur : soit **téléchargez le ZIP** depuis GitHub ([AugmentedNacWave4](https://github.com/smeukinou/AugmentedNacWave4) → **Code → Download ZIP**) puis décompressez-le, soit clonez-le avec `git clone https://github.com/smeukinou/AugmentedNacWave4.git`. Gardez le dossier `better_camera` et son sous-dossier `scripts` ensemble.
-2. Installez et ouvrez [WinSCP](https://winscp.net/) (gratuit, Windows). Sous macOS ou Linux, utilisez FileZilla ou la commande `scp`.
-3. Créez une session avec :
-   - **Protocole de fichier :** `SCP` (ou `SFTP`)
-   - **Nom d'hôte :** l'adresse IP de votre NAC (normalement `192.168.4.2`)
-   - **Numéro de port :** `22`
-   - **Nom d'utilisateur :** `root`
-   - **Mot de passe :** le mot de passe root de votre NAC
-4. Cliquez sur **Connexion** et acceptez la clé d'hôte si demandé.
-5. À droite (le NAC), ouvrez `/tmp`. À gauche (votre ordinateur), ouvrez le dossier du projet, puis faites glisser le dossier `better_camera` dans `/tmp`. Vous devez voir `/tmp/better_camera/scripts/` sur le NAC.
+1. Téléchargez le ZIP depuis GitHub ([AugmentedNacWave4](https://github.com/smeukinou/AugmentedNacWave4) → **Code → Download ZIP**) puis décompressez-le, ou clonez avec `git clone https://github.com/smeukinou/AugmentedNacWave4.git`. Gardez `better_camera` et son sous-dossier `scripts` ensemble.
+2. Ouvrez [WinSCP](https://winscp.net/) (Windows), ou FileZilla / `scp` sous macOS ou Linux.
+3. Connectez-vous avec :
+   - Protocole : `SCP` (ou `SFTP`)
+   - Hôte : l'IP de votre NAC (normalement `192.168.4.2`)
+   - Port : `22`
+   - Utilisateur : `root`
+   - Mot de passe : le mot de passe root de votre NAC
+4. Copiez le dossier `better_camera` dans `/tmp` sur le NAC pour obtenir `/tmp/better_camera/scripts/`.
    - Équivalent en ligne de commande : `scp -r better_camera root@192.168.4.2:/tmp/`
 
 #### 2. Ouvrir un terminal sur le NAC
 
-Dans WinSCP, utilisez **Commandes → Ouvrir un terminal** (ou `Ctrl+T` puis acceptez PuTTY), ou connectez-vous avec n'importe quel client SSH sur `root@192.168.4.2`.
+Dans WinSCP, utilisez **Commandes → Ouvrir un terminal** (`Ctrl+T`), ou connectez-vous en SSH sur `root@192.168.4.2`.
 
-#### 3. Exécuter les étapes d'installation dans l'ordre
+#### 3. Exécuter les scripts d'installation dans l'ordre
 
 ```sh
 cd /tmp/better_camera/scripts
 chmod +x *
 ```
 
-Puis exécutez les scripts un par un :
-
-1. **Vérification de compatibilité (lecture seule) :**
+1. Vérification de compatibilité (lecture seule) :
    ```sh
    ./00_preflight_check.sh
    ```
    Ne continuez que si la dernière ligne affiche `PREFLIGHT OK`.
-2. **Sauvegarde :** enregistre le fichier de service d'origine dans `/Data/mnt-wt/better_camera_backup`.
+2. Sauvegarde (enregistrée dans `/Data/mnt-wt/better_camera_backup`) :
    ```sh
    ./01_backup.sh
    ```
-3. **Installation :** installe l'amélioration et redémarre automatiquement le service de caméra de stationnement (aucun redémarrage du NAC nécessaire) :
+3. Installation et redémarrage automatique du service caméra (sans reboot du NAC) :
    ```sh
    ./02_apply_better_camera.sh
    ```
-   Attendez le message `Better Camera installé avec succès`.
+   Attendez `Better Camera installé avec succès`.
 
-Passez la caméra de recul ou de stationnement pour vérifier l'image. Vous pouvez aussi consulter le journal :
+Passez la marche arrière ou la caméra de stationnement pour vérifier l'image. Journal disponible dans :
 
 ```sh
 cat /tmp/better_camera.log
 ```
 
-#### 4. Configuration (facultative, modifiable à tout moment)
+#### 4. Configuration (facultative)
 
-Les réglages se trouvent dans `/etc/better_camera.conf`. Pour les modifier, ajustez les valeurs dans le bloc ci-dessous puis copiez-collez le bloc entier dans le terminal (il écrit le fichier, le repasse en lecture seule et redémarre le service caméra sans redémarrer le NAC) :
+Les réglages se trouvent dans `/etc/better_camera.conf`. Ajustez les valeurs ci-dessous puis collez le bloc dans le terminal pour écrire le fichier et redémarrer le service caméra :
 
 ```sh
 mount -o remount,rw /
@@ -330,11 +296,11 @@ mount -o remount,ro /
 systemctl restart ovip-parking-aid.service
 ```
 
-Chaque réglage (modes d'image, netteté, contraste, vibrance, niveau de noir, désentrelacement, comparaison côte à côte) est expliqué dans [USER_GUIDE.md](USER_GUIDE.md). Mettez `trace=0` si vous n'avez plus besoin du journal `/tmp/better_camera.log`.
+Chaque réglage et les profils recommandés sont détaillés dans [USER_GUIDE.md](USER_GUIDE.md). Mettez `trace=0` si vous n'avez plus besoin du journal `/tmp/better_camera.log`.
 
-#### Rollback (restaurer la caméra d'origine)
+#### Rollback
 
-`01_backup.sh` enregistre également une copie persistante de `99_rollback.sh` dans `/Data/mnt-wt/better_camera_backup/`, ce qui permet de revenir en arrière à tout moment même après vidage de `/tmp` (sans avoir à recopier le dossier d'installation) :
+`01_backup.sh` conserve une copie persistante de `99_rollback.sh` dans `/Data/mnt-wt/better_camera_backup/`, utilisable même après vidage de `/tmp` :
 
 ```sh
 sh /Data/mnt-wt/better_camera_backup/99_rollback.sh
@@ -343,9 +309,9 @@ reboot
 
 ### Documentation
 
-- [USER_GUIDE.md](USER_GUIDE.md) — guide complet de chaque réglage d'image et des profils recommandés (en français).
-- [ARCHITECTURE.md](ARCHITECTURE.md) — analyse technique pour utilisateurs avancés (en français).
+- [USER_GUIDE.md](USER_GUIDE.md) — guide des réglages et profils recommandés (en français).
+- [ARCHITECTURE.md](ARCHITECTURE.md) — détails techniques (en français).
 
 ### Soutien
 
-Si vous trouvez ce projet utile et souhaitez soutenir son développement, vous pouvez m'offrir un café sur Ko-fi : **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
+Si ce mod vous est utile, vous pouvez soutenir le projet sur Ko-fi : **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.

@@ -1,4 +1,4 @@
-﻿# Enable Pay-TMC — Permanently re-enable Pay-TMC on NAC Wave4
+﻿# Enable Pay-TMC — Re-enable Pay-TMC on NAC Wave 4
 
 > **English** · [Français](#français)
 
@@ -6,97 +6,75 @@
 
 > ☕ **Support the project:** [Buy me a coffee on Ko-fi](https://ko-fi.com/smeukinou)
 
-### Executive summary
+**Enable Pay-TMC** restores **Pay-TMC traffic information** on a **Continental NAC Wave 4** after every boot. At stock, the unit disables the traffic data file on startup, leaving Pay-TMC unavailable. This module removes that startup disablement and restores the data file so navigation can use it.
 
-**Enable Pay-TMC** makes **Pay-TMC traffic information** available again on a **Continental NAC Wave 4** after every startup. At stock, the system deliberately disables the traffic data file on boot, so traffic information stays unavailable. This module removes that forced disabling and restores the data so the navigation system can use it normally.
+No extra background process is added. Navigation, radio, phone, cameras, and climate controls stay unchanged, and a rollback script restores the original state.
 
-- **Stability:** the change is small and targeted. The module checks compatibility before installation, keeps a backup, and can be fully undone with a rollback.
-- **Performance:** nothing extra runs in the background. The traffic service simply loads its normal data as originally intended.
-- **No side effects:** navigation, radio, phone, cameras, and other functions are untouched. Only the automatic disabling of traffic data is removed.
+### Changelog
 
-### Latest changes
+- **2026-12-29:** added automatic profile detection for `44.06.44.22_NAC-r0` alongside `44.07.33.32_NAC-r0`, plus persistent `99_rollback.sh` backup in `/Data/mnt-wt/enable_tmc_backup/`.
+- **2026-12-14:** initial release.
 
-- **2026-12-29 — Firmware `44.06.44.22_NAC-r0` support:** adds automatic profile detection for `44.06.44.22_NAC-r0` alongside `44.07.33.32_NAC-r0`, plus persistent `99_rollback.sh` backup in `/Data/mnt-wt/enable_tmc_backup/`.
-- **2026-12-14 — First release:** adds the module with compatibility check, backup, installation, and rollback procedures, plus installation and technical documentation. Traffic information is now restored at every startup.
+### Notes
 
-### What changes in the car
-
-- **Traffic information is re-enabled** after each start instead of being disabled automatically.
-- **Traffic events appear where available:** actual traffic display depends on active FM Pay-TMC transmitters in your country/region and on the priority of the traffic service you use (for example when TomTom HD Traffic is connected).
-- **No change to menus or other features:** navigation guidance, radio, phone, cameras, and climate controls behave as usual.
-- **Fully reversible:** restoring the backup returns the system to its original behaviour.
-
-### Screenshot
-
-- Dedicated screenshot: none yet — see the shared [screenshots gallery](../screenshots/).
-
-### Good to know
-
-- **Target firmware:** verified for **`44.07.33.32_NAC-r0`** and **`44.06.44.22_NAC-r0`**. Run the compatibility check before installation.
-- **Reversibility:** all changes can be undone at any time from the backup created during installation.
+- Traffic display depends on active FM Pay-TMC transmitters in your area and on traffic source priority (for example when TomTom HD Traffic is connected).
+- Verified on firmwares **`44.07.33.32_NAC-r0`** and **`44.06.44.22_NAC-r0`**. Run the preflight check before installing.
+- Screenshot: none yet — see [screenshots/](../screenshots/).
 
 ### Installation
 
-The module is installed from a computer connected to the same network as the NAC. You only need to copy the module folder to the NAC with a file-transfer client, then run the provided scripts in order.
-
 > [!IMPORTANT]
-> Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is `44.07.33.32_NAC-r0` or `44.06.44.22_NAC-r0` before changing anything.
+> Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script verifies firmware `44.07.33.32_NAC-r0` or `44.06.44.22_NAC-r0` before changing anything.
 >
 > **Prefer a guided tool?** You can also install this mod using **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** instead of running the manual SSH commands below.
 
-#### 1. Copy the `enable-tmc` folder to the NAC (SCP/SFTP)
+#### 1. Copy `enable-tmc` to the NAC (SCP/SFTP)
 
-1. Get the project on your computer: either **download the ZIP** from GitHub ([AugmentedNacWave4](https://github.com/smeukinou/AugmentedNacWave4) → **Code → Download ZIP**) and extract it, or clone it with `git clone https://github.com/smeukinou/AugmentedNacWave4.git`. Keep the `enable-tmc` folder and its `scripts` subfolder together.
-2. Install and open [WinSCP](https://winscp.net/) (free, Windows). On macOS or Linux, use FileZilla or the `scp` command.
-3. Create a session with:
-   - **File protocol:** `SCP` (or `SFTP`)
-   - **Host name:** the IP address of your NAC (normally `192.168.4.2`)
-   - **Port number:** `22`
-   - **User name:** `root`
-   - **Password:** your NAC root password
-4. Click **Login** and accept the host key if prompted.
-5. On the right side (the NAC), open `/tmp`. On the left side (your computer), open the project folder, then drag and drop the `enable-tmc` folder into `/tmp`. You should see `/tmp/enable-tmc/scripts/` on the NAC.
-   - Command-line equivalent: `scp -r enable-tmc root@192.168.4.2:/tmp/`
+1. Download the ZIP from GitHub ([AugmentedNacWave4](https://github.com/smeukinou/AugmentedNacWave4) → **Code → Download ZIP**) and extract it, or clone with `git clone https://github.com/smeukinou/AugmentedNacWave4.git`. Keep `enable-tmc` and its `scripts` subfolder together.
+2. Open [WinSCP](https://winscp.net/) (Windows), or FileZilla / `scp` on macOS or Linux.
+3. Connect with:
+   - File protocol: `SCP` (or `SFTP`)
+   - Host name: your NAC IP (usually `192.168.4.2`)
+   - Port: `22`
+   - User: `root`
+   - Password: your NAC root password
+4. Copy the `enable-tmc` folder into `/tmp` on the NAC so you have `/tmp/enable-tmc/scripts/`.
+   - CLI equivalent: `scp -r enable-tmc root@192.168.4.2:/tmp/`
 
 #### 2. Open a terminal on the NAC
 
-In WinSCP, use **Commands → Open Terminal** (or `Ctrl+T` and accept PuTTY), or connect with any SSH client to `root@192.168.4.2`.
+In WinSCP, use **Commands → Open Terminal** (`Ctrl+T`), or SSH into `root@192.168.4.2`.
 
-#### 3. Run the installation steps in order
+#### 3. Run the installation scripts in order
 
 ```sh
 cd /tmp/enable-tmc/scripts
 chmod +x *
 ```
 
-Then run the scripts one by one:
-
-1. **Compatibility check (read-only):**
+1. Compatibility check (read-only):
    ```sh
    ./00_preflight_check.sh
    ```
    Continue only if the last line is `PREFLIGHT OK`.
-2. **Backup:** saves the original files in `/Data/mnt-wt/enable_tmc_backup`.
+2. Backup (saved to `/Data/mnt-wt/enable_tmc_backup`):
    ```sh
    ./01_backup.sh
    ```
-3. **Installation:** applies the change:
+3. Install:
    ```sh
    ./02_apply_enable_tmc.sh
    ```
    Wait for `Patch Pay-TMC appliqué avec succès` and the expected SHA-256 value.
-4. **Restart the NAC:**
+4. Reboot the NAC:
    ```sh
    reboot
    ```
-   The SSH connection closes; this is normal. After the restart, traffic information appears wherever FM Pay-TMC is broadcast and enabled.
 
 > [!NOTE]
-> `/tmp` is cleared when the NAC restarts. If you need to roll back later, copy the module folder to `/tmp` again with WinSCP first; the backup itself stays in `/Data/mnt-wt/enable_tmc_backup`.
+> `/tmp` is cleared on reboot. To roll back later, copy `enable-tmc` to `/tmp` again first; the backup stays in `/Data/mnt-wt/enable_tmc_backup`.
 
-#### Rollback (undo everything)
-
-Copy the module folder to `/tmp` again if needed (see step 1), then run:
+#### Rollback
 
 ```sh
 cd /tmp/enable-tmc/scripts
@@ -107,11 +85,11 @@ reboot
 
 ### Documentation
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — technical analysis for advanced users (French).
+- [ARCHITECTURE.md](ARCHITECTURE.md) — technical details (French).
 
 ### Support
 
-If you find this project useful and would like to support its development, you can buy me a coffee on Ko-fi: **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
+If this mod is useful to you, you can support the project on Ko-fi: **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
 
 ---
 
@@ -119,96 +97,75 @@ If you find this project useful and would like to support its development, you c
 
 > ☕ **Soutenir le projet :** [M'offrir un café sur Ko-fi](https://ko-fi.com/smeukinou)
 
-### Résumé exécutif
+**Enable Pay-TMC** réactive l'**information trafic Pay-TMC** sur un **Continental NAC Wave 4** après chaque démarrage. À l'origine, le système désactive le fichier de données trafic au boot. Ce module supprime cette désactivation et restaure le fichier pour que la navigation l'utilise normalement.
 
-**Enable Pay-TMC** rend de nouveau disponible l'**information trafic Pay-TMC** sur un **Continental NAC Wave 4** après chaque démarrage. En configuration d'origine, le système désactive volontairement le fichier de données trafic au démarrage, ce qui empêche l'information trafic de fonctionner. Ce module supprime cette désactivation forcée et restaure les données pour que le système de navigation les utilise normalement.
+Aucun processus supplémentaire ne tourne en arrière-plan. La navigation, la radio, le téléphone, les caméras et la climatisation restent inchangés, et le rollback remet le système à l'état d'origine.
 
-- **Stabilité :** la modification est ciblée et de faible ampleur. Le module vérifie la compatibilité avant l'installation, conserve une sauvegarde et peut être entièrement annulé par un rollback.
-- **Performance :** rien de supplémentaire ne tourne en arrière-plan. Le service trafic charge simplement ses données normales comme prévu à l'origine.
-- **Absence d'effets de bord :** la navigation, la radio, le téléphone, les caméras et les autres fonctions ne sont pas touchés. Seule la désactivation automatique des données trafic est supprimée.
+### Historique
 
-### Derniers changements
+- **29/12/2026 :** détection automatique du profil `44.06.44.22_NAC-r0` en plus de `44.07.33.32_NAC-r0`, et copie persistante de `99_rollback.sh` dans `/Data/mnt-wt/enable_tmc_backup/`.
+- **14/12/2026 :** première version.
 
-- **14/12/2026 — Première version :** ajout du module avec vérification de compatibilité, sauvegarde, installation et rollback, ainsi que la documentation d'installation et technique. L'information trafic est désormais restaurée à chaque démarrage.
+### À savoir
 
-### Ce qui change dans la voiture
-
-- **L'information trafic est réactivée** après chaque démarrage au lieu d'être désactivée automatiquement.
-- **Les événements trafic s'affichent là où ils sont disponibles :** l'affichage effectif dépend de la présence d'émetteurs Pay-TMC FM actifs dans votre pays/région et de la priorité du service trafic utilisé (par exemple quand TomTom HD Traffic est connecté).
-- **Aucun changement de menu ni d'autre fonction :** le guidage, la radio, le téléphone, les caméras et la climatisation fonctionnent comme d'habitude.
-- **Entièrement réversible :** restaurer la sauvegarde remet le système dans son comportement d'origine.
-
-### Capture d'écran
-
-- Capture dédiée : aucune pour l'instant — voir la [galerie de captures](../screenshots/) partagée.
-
-### Bon à savoir
-
-- **Firmware cible :** vérifié pour **`44.07.33.32_NAC-r0`** et **`44.06.44.22_NAC-r0`**. Lancez la vérification de compatibilité avant l'installation.
-- **Réversibilité :** toutes les modifications peuvent être annulées à tout moment depuis la sauvegarde créée à l'installation.
+- L'affichage effectif dépend de la présence d'émetteurs Pay-TMC FM actifs dans votre zone et de la priorité du service trafic (par exemple lorsque TomTom HD Traffic est connecté).
+- Vérifié sur les firmwares **`44.07.33.32_NAC-r0`** et **`44.06.44.22_NAC-r0`**. Lancez la vérification de compatibilité avant l'installation.
+- Capture d'écran : aucune pour l'instant — voir [screenshots/](../screenshots/).
 
 ### Installation
-
-Le module s'installe depuis un ordinateur connecté au même réseau que le NAC. Il suffit de copier le dossier du module sur le NAC avec un client de transfert de fichiers, puis d'exécuter les scripts fournis dans l'ordre.
 
 > [!IMPORTANT]
 > Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware est bien `44.07.33.32_NAC-r0` ou `44.06.44.22_NAC-r0` avant toute modification.
 >
 > **Vous préférez un outil guidé ?** Vous pouvez également utiliser **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** pour l'installation au lieu des commandes SSH manuelles ci-dessous.
 
-#### 1. Copier le dossier `enable-tmc` sur le NAC (SCP/SFTP)
+#### 1. Copier `enable-tmc` sur le NAC (SCP/SFTP)
 
-1. Récupérez le projet sur votre ordinateur : soit **téléchargez le ZIP** depuis GitHub ([AugmentedNacWave4](https://github.com/smeukinou/AugmentedNacWave4) → **Code → Download ZIP**) puis décompressez-le, soit clonez-le avec `git clone https://github.com/smeukinou/AugmentedNacWave4.git`. Gardez le dossier `enable-tmc` et son sous-dossier `scripts` ensemble.
-2. Installez et ouvrez [WinSCP](https://winscp.net/) (gratuit, Windows). Sous macOS ou Linux, utilisez FileZilla ou la commande `scp`.
-3. Créez une session avec :
-   - **Protocole de fichier :** `SCP` (ou `SFTP`)
-   - **Nom d'hôte :** l'adresse IP de votre NAC (normalement `192.168.4.2`)
-   - **Numéro de port :** `22`
-   - **Nom d'utilisateur :** `root`
-   - **Mot de passe :** le mot de passe root de votre NAC
-4. Cliquez sur **Connexion** et acceptez la clé d'hôte si demandé.
-5. À droite (le NAC), ouvrez `/tmp`. À gauche (votre ordinateur), ouvrez le dossier du projet, puis faites glisser le dossier `enable-tmc` dans `/tmp`. Vous devez voir `/tmp/enable-tmc/scripts/` sur le NAC.
+1. Téléchargez le ZIP depuis GitHub ([AugmentedNacWave4](https://github.com/smeukinou/AugmentedNacWave4) → **Code → Download ZIP**) puis décompressez-le, ou clonez avec `git clone https://github.com/smeukinou/AugmentedNacWave4.git`. Gardez `enable-tmc` et son sous-dossier `scripts` ensemble.
+2. Ouvrez [WinSCP](https://winscp.net/) (Windows), ou FileZilla / `scp` sous macOS ou Linux.
+3. Connectez-vous avec :
+   - Protocole : `SCP` (ou `SFTP`)
+   - Hôte : l'IP de votre NAC (normalement `192.168.4.2`)
+   - Port : `22`
+   - Utilisateur : `root`
+   - Mot de passe : le mot de passe root de votre NAC
+4. Copiez le dossier `enable-tmc` dans `/tmp` sur le NAC pour obtenir `/tmp/enable-tmc/scripts/`.
    - Équivalent en ligne de commande : `scp -r enable-tmc root@192.168.4.2:/tmp/`
 
 #### 2. Ouvrir un terminal sur le NAC
 
-Dans WinSCP, utilisez **Commandes → Ouvrir un terminal** (ou `Ctrl+T` puis acceptez PuTTY), ou connectez-vous avec n'importe quel client SSH sur `root@192.168.4.2`.
+Dans WinSCP, utilisez **Commandes → Ouvrir un terminal** (`Ctrl+T`), ou connectez-vous en SSH sur `root@192.168.4.2`.
 
-#### 3. Exécuter les étapes d'installation dans l'ordre
+#### 3. Exécuter les scripts d'installation dans l'ordre
 
 ```sh
 cd /tmp/enable-tmc/scripts
 chmod +x *
 ```
 
-Puis exécutez les scripts un par un :
-
-1. **Vérification de compatibilité (lecture seule) :**
+1. Vérification de compatibilité (lecture seule) :
    ```sh
    ./00_preflight_check.sh
    ```
    Ne continuez que si la dernière ligne affiche `PREFLIGHT OK`.
-2. **Sauvegarde :** enregistre les fichiers d'origine dans `/Data/mnt-wt/enable_tmc_backup`.
+2. Sauvegarde (enregistrée dans `/Data/mnt-wt/enable_tmc_backup`) :
    ```sh
    ./01_backup.sh
    ```
-3. **Installation :** applique la modification :
+3. Installation :
    ```sh
    ./02_apply_enable_tmc.sh
    ```
-   Attendez le message `Patch Pay-TMC appliqué avec succès` et la valeur SHA-256 attendue.
-4. **Redémarrer le NAC :**
+   Attendez `Patch Pay-TMC appliqué avec succès` et la valeur SHA-256 attendue.
+4. Redémarrer le NAC :
    ```sh
    reboot
    ```
-   La connexion SSH se ferme, c'est normal. Après le redémarrage, les informations trafic s'affichent là où le Pay-TMC FM est diffusé et activé.
 
 > [!NOTE]
-> `/tmp` est vidé lorsque le NAC redémarre. Si vous devez faire un rollback plus tard, copiez d'abord de nouveau le dossier du module dans `/tmp` avec WinSCP ; la sauvegarde, elle, reste dans `/Data/mnt-wt/enable_tmc_backup`.
+> `/tmp` est vidé au redémarrage. Pour un rollback ultérieur, recopiez d'abord `enable-tmc` dans `/tmp` ; la sauvegarde reste dans `/Data/mnt-wt/enable_tmc_backup`.
 
-#### Rollback (annuler toute l'installation)
-
-Copiez de nouveau le dossier du module dans `/tmp` si nécessaire (voir étape 1), puis exécutez :
+#### Rollback
 
 ```sh
 cd /tmp/enable-tmc/scripts
@@ -219,8 +176,8 @@ reboot
 
 ### Documentation
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — analyse technique pour utilisateurs avancés (en français).
+- [ARCHITECTURE.md](ARCHITECTURE.md) — détails techniques (en français).
 
 ### Soutien
 
-Si vous trouvez ce projet utile et souhaitez soutenir son développement, vous pouvez m'offrir un café sur Ko-fi : **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
+Si ce mod vous est utile, vous pouvez soutenir le projet sur Ko-fi : **[ko-fi.com/smeukinou](https://ko-fi.com/smeukinou)**.
