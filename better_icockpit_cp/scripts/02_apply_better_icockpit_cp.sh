@@ -9,6 +9,13 @@ MOD_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
 BACKUP_DIR=/Data/mnt-wt/better_icockpit_cp_backup
 ROLLBACK_SRC="$SCRIPT_DIR/99_rollback.sh"
 PROD_ARCHIVE="${BICP_ARCHIVE:-$MOD_DIR/better_icockpit_cp_payload.tar.gz.prod}"
+if [ -z "${BICP_ARCHIVE:-}" ] && [ -e /usr/share/ovip/CarPlayHMILib/libCarPlayHMILib.so.1.0.0 ]; then
+    HMI_SHA=$(sha256sum /usr/share/ovip/CarPlayHMILib/libCarPlayHMILib.so.1.0.0 2>/dev/null | awk '{print $1}')
+    if [ "$HMI_SHA" = "96feb65ecdb3555715a829e0d158631583f3b10624fc68268351dc34324b9377" ] \
+       && [ -f "$MOD_DIR/better_icockpit_cp_payload_44.06.tar.gz.prod" ]; then
+        PROD_ARCHIVE="$MOD_DIR/better_icockpit_cp_payload_44.06.tar.gz.prod"
+    fi
+fi
 CLEAR_ARCHIVE="$MOD_DIR/better_icockpit_cp_payload.tar.gz"
 KEY_FILE="${BICP_KEY_FILE:-/proc/version}"
 
@@ -118,28 +125,28 @@ for f in "$BIN_SRC" "$HOOK_SRC" "$NAVHOOK_SRC" "$MEDIAHOOK_SRC" "$CONF_SRC" "$RO
     fi
 done
 
-EXPECTED_SHA="be1c1a4b8d3ba8ba2b6c63d4fc799b4e2b62e1f0839e10b992e41d9135915c7f"
+EXPECTED_SHA="7ae629b8ca6d803ab3d9c08173545bece033393201037c2db18650865fdcc99c"
 ACTUAL_SHA=$(sha256sum "$BIN_SRC" | awk '{print $1}')
 if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
     echo "[ERREUR] SHA-256 inattendu pour $BIN_SRC ($ACTUAL_SHA != $EXPECTED_SHA)"
     exit 1
 fi
 
-EXPECTED_HOOK_SHA="afbad18e4e150b101833515d4e71a6845e7999568e7806dcfde21f8d6c4a6f37"
+EXPECTED_HOOK_SHA="d7b14beb26f28104de70f01fc4a94d708d61a17318dcdbbe2116470ee88599b2"
 ACTUAL_HOOK_SHA=$(sha256sum "$HOOK_SRC" | awk '{print $1}')
 if [ "$ACTUAL_HOOK_SHA" != "$EXPECTED_HOOK_SHA" ]; then
     echo "[ERREUR] SHA-256 inattendu pour $HOOK_SRC ($ACTUAL_HOOK_SHA != $EXPECTED_HOOK_SHA)"
     exit 1
 fi
 
-EXPECTED_NAVHOOK_SHA="ccd255656a48130b3df281a8cac1d202ee635e6ddeef603eb607e9ca5d9ce511"
+EXPECTED_NAVHOOK_SHA="870575ffa6eea2dabf93fb507d7db241819589061667ee20fb67a3f52ff51fb6"
 ACTUAL_NAVHOOK_SHA=$(sha256sum "$NAVHOOK_SRC" | awk '{print $1}')
 if [ "$ACTUAL_NAVHOOK_SHA" != "$EXPECTED_NAVHOOK_SHA" ]; then
     echo "[ERREUR] SHA-256 inattendu pour $NAVHOOK_SRC ($ACTUAL_NAVHOOK_SHA != $EXPECTED_NAVHOOK_SHA)"
     exit 1
 fi
 
-EXPECTED_MEDIAHOOK_SHA="67ede523abd22b1c43f9e30b7d0f4d24b21efe59a77a31fa673da3a8c359131d"
+EXPECTED_MEDIAHOOK_SHA="cbf41e1422f603a8ef60c057db159c57569300ad282db892883efffec4d09d38"
 ACTUAL_MEDIAHOOK_SHA=$(sha256sum "$MEDIAHOOK_SRC" | awk '{print $1}')
 if [ "$ACTUAL_MEDIAHOOK_SHA" != "$EXPECTED_MEDIAHOOK_SHA" ]; then
     echo "[ERREUR] SHA-256 inattendu pour $MEDIAHOOK_SRC ($ACTUAL_MEDIAHOOK_SHA != $EXPECTED_MEDIAHOOK_SHA)"

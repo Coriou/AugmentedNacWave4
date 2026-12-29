@@ -14,6 +14,7 @@
 
 ### Latest changes
 
+- **2026-12-29 — Firmware `44.06.44.22_NAC-r0` support:** adds automatic profile detection for `44.06.44.22_NAC-r0` alongside `44.07.33.32_NAC-r0`, plus persistent `99_rollback.sh` backup in `/Data/mnt-wt/enable_tmc_backup/`.
 - **2026-12-14 — First release:** adds the module with compatibility check, backup, installation, and rollback procedures, plus installation and technical documentation. Traffic information is now restored at every startup.
 
 ### What changes in the car
@@ -29,7 +30,7 @@
 
 ### Good to know
 
-- **Target firmware:** verified for **`44.07.33.32_NAC-r0`**. Run the compatibility check before installation.
+- **Target firmware:** verified for **`44.07.33.32_NAC-r0`** and **`44.06.44.22_NAC-r0`**. Run the compatibility check before installation.
 - **Reversibility:** all changes can be undone at any time from the backup created during installation.
 
 ### Installation
@@ -37,7 +38,7 @@
 The module is installed from a computer connected to the same network as the NAC. You only need to copy the module folder to the NAC with a file-transfer client, then run the provided scripts in order.
 
 > [!IMPORTANT]
-> Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is `44.07.33.32_NAC-r0` before changing anything.
+> Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is `44.07.33.32_NAC-r0` or `44.06.44.22_NAC-r0` before changing anything.
 
 #### 1. Copy the `enable-tmc` folder to the NAC (SCP/SFTP)
 
@@ -133,7 +134,7 @@ reboot
 
 ### Bon à savoir
 
-- **Firmware cible :** vérifié pour **`44.07.33.32_NAC-r0`**. Lancez la vérification de compatibilité avant l'installation.
+- **Firmware cible :** vérifié pour **`44.07.33.32_NAC-r0`** et **`44.06.44.22_NAC-r0`**. Lancez la vérification de compatibilité avant l'installation.
 - **Réversibilité :** toutes les modifications peuvent être annulées à tout moment depuis la sauvegarde créée à l'installation.
 
 ### Installation
@@ -141,7 +142,7 @@ reboot
 Le module s'installe depuis un ordinateur connecté au même réseau que le NAC. Il suffit de copier le dossier du module sur le NAC avec un client de transfert de fichiers, puis d'exécuter les scripts fournis dans l'ordre.
 
 > [!IMPORTANT]
-> Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware est bien `44.07.33.32_NAC-r0` avant toute modification.
+> Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware est bien `44.07.33.32_NAC-r0` ou `44.06.44.22_NAC-r0` avant toute modification.
 
 #### 1. Copier le dossier `enable-tmc` sur le NAC (SCP/SFTP)
 

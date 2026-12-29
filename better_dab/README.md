@@ -8,7 +8,7 @@
 
 ### Executive summary
 
-**Better DAB** upgrades the **Continental NAC Wave 4** (`44.07.33.32_NAC-r0`) Radio experience for both **non-DS (Peugeot / Citroën / Opel)** and **DS** universes, on both `800×480` and `1280×720` WHD screens:
+**Better DAB** upgrades the **Continental NAC Wave 4** (`44.07.33.32_NAC-r0` and `44.06.44.22_NAC-r0`) Radio experience for both **non-DS (Peugeot / Citroën / Opel)** and **DS** universes, on both `800×480` and `1280×720` WHD screens:
 
 - **Full DL+ & DLS parsing in RAM (`libbetter_dab.so`):** decodes structured DAB+ Dynamic Label Plus tags (`Title`, `Artist`, `Album`, `Programme Now/Next`, `Host`, `Genre`) and DLS fallback, with an **extended 6-track history** deduplicated via normalized Levenshtein edit distance.
 - **Live MOT Slideshow album art (optional Phase 2 DSP patch):** decodes ETSI EN 301 234 MSC Data Groups (JPEG & PNG) directly from the TI DRA416 DSP (`DabApp_mot.fli`), with instant station-logo fallback on every station change.
@@ -19,9 +19,9 @@
 
 ### Latest changes
 
-> **Last updated:** 2026-12-28
+> **Last updated:** 2026-12-29
 >
-> **Latest changes:** instant station-logo reset on station change, 6-track history with Levenshtein deduplication, redesigned Frequency & Presets tabs (all memory slots visible at once, larger logo/MOT, subtle `+` badge, `DL+ → SLS → RDS` card & source pills), continuous FM/RDS history & `DAB → FM` handover overlay, strict `/tmp` limits (16 KB log, single cover), and AES-256-CBC `.prod` packaging.
+> **Latest changes:** added **`44.06.44.22_NAC-r0`** firmware support (automatic `brsCore` profile detection, dedicated `44.06` `.prod` archive, and unified `DabApp_mot.fli` Phase 2 support), instant station-logo reset on station change, 6-track history with Levenshtein deduplication, redesigned Frequency & Presets tabs, continuous FM/RDS history & `DAB → FM` handover overlay, strict `/tmp` limits, and AES-256-CBC `.prod` packaging.
 
 ### Screenshots
 
@@ -41,7 +41,7 @@ Photos taken in a real NAC Wave 4:
 ### Installation
 
 > [!IMPORTANT]
-> Your NAC Wave 4 must already be rooted with SSH/SFTP access and running firmware **`44.07.33.32_NAC-r0`**. Always run `00_preflight_check.sh` and `01_backup.sh` first.
+> Your NAC Wave 4 must already be rooted with SSH/SFTP access and running firmware **`44.07.33.32_NAC-r0`** or **`44.06.44.22_NAC-r0`**. Always run `00_preflight_check.sh` and `01_backup.sh` first.
 >
 > **Prefer a guided tool?** You can also install this mod using **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** instead of running the manual SSH commands below.
 
@@ -78,7 +78,7 @@ Photos taken in a real NAC Wave 4:
 
 ### Présentation
 
-**Better DAB** modernise l'interface Radio et l'expérience DAB+ / FM sur **Continental NAC Wave 4** (`44.07.33.32_NAC-r0`), pour les univers **non-DS (Peugeot / Citroën / Opel)** et **DS**, en `800×480` et `1280×720` WHD :
+**Better DAB** modernise l'interface Radio et l'expérience DAB+ / FM sur **Continental NAC Wave 4** (`44.07.33.32_NAC-r0` et `44.06.44.22_NAC-r0`), pour les univers **non-DS (Peugeot / Citroën / Opel)** et **DS**, en `800×480` et `1280×720` WHD :
 
 - **Décodage DL+ & DLS complet en RAM (`libbetter_dab.so`) :** extraction des champs structurés (`Titre`, `Artiste`, `Album`, `Émission`, `Animateur`, `Genre`) et **historique de 6 titres précédents** dédupliqué par distance d'édition (Levenshtein).
 - **Pochettes MOT Slideshow en direct (Phase 2 optionnelle) :** décodage des paquets ETSI EN 301 234 (JPEG & PNG) depuis le DSP TI DRA416 (`DabApp_mot.fli`), avec retour immédiat sur le logo radio à chaque changement de station.
@@ -111,7 +111,7 @@ Photos prises dans un véritable NAC Wave 4 :
 ### Installation
 
 > [!IMPORTANT]
-> Le NAC Wave 4 doit être rooté (accès SSH/SFTP) sous firmware **`44.07.33.32_NAC-r0`**. Exécutez toujours `00_preflight_check.sh` et `01_backup.sh` avant toute installation.
+> Le NAC Wave 4 doit être rooté (accès SSH/SFTP) sous firmware **`44.07.33.32_NAC-r0`** ou **`44.06.44.22_NAC-r0`**. Exécutez toujours `00_preflight_check.sh` et `01_backup.sh` avant toute installation.
 >
 > **Vous préférez un outil guidé ?** Vous pouvez également utiliser **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** pour l'installation au lieu des commandes SSH manuelles ci-dessous.
 

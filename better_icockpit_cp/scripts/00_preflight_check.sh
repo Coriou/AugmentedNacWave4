@@ -1,6 +1,6 @@
 #!/bin/sh
 # 00_preflight_check.sh — Vérification lecture seule pour better_icockpit_cp
-# Cible : NAC Wave4 44.07.33.32_NAC-r0 (libNmeCarPlay 320.17.2)
+# Cibles : NAC Wave4 44.07.33.32_NAC-r0 et 44.06.44.22_NAC-r0 (libNmeCarPlay 320.17.2)
 set -eu
 
 echo "=== Preflight better_icockpit_cp ==="
@@ -23,37 +23,85 @@ check_sha256() {
     echo "[OK] $label"
 }
 
-# 1. Prérequis extended_carplay (1920x720, bibliothèque patchée)
-check_sha256 \
-    /usr/share/ovip/CarPlayHMILib/libCarPlayHMILib.so.1.0.0 \
-    e1457407cbdb8200f987b898ac314498b74711547e57c95024409b6186393024 \
-    "extended_carplay (libCarPlayHMILib patchée)"
+# 1. Détection du profil firmware + prérequis extended_carplay (libCarPlayHMILib patchée)
+HMI_LIB=/usr/share/ovip/CarPlayHMILib/libCarPlayHMILib.so.1.0.0
+if [ ! -e "$HMI_LIB" ]; then
+    echo "[ERREUR] libCarPlayHMILib manquant : $HMI_LIB"
+    exit 1
+fi
+HMI_SHA=$(sha256sum "$HMI_LIB" | awk '{print $1}')
+PROFILE=""
+case "$HMI_SHA" in
+    e1457407cbdb8200f987b898ac314498b74711547e57c95024409b6186393024)
+        PROFILE="44.07.33.32_NAC-r0"
+        ;;
+    96feb65ecdb3555715a829e0d158631583f3b10624fc68268351dc34324b9377)
+        PROFILE="44.06.44.22_NAC-r0"
+        ;;
+    6841e16cdba3536285cbc9f2ebaaed29dffe1567aa2b7b9b72217464b6288245|d42206d268a5830023f14f9dc6a5445984767a574d37e1b3bc75b257f1f6924d)
+        echo "[ERREUR] extended_carplay n'est pas installé ($HMI_LIB est encore stock : $HMI_SHA)"
+        echo "         Installez extended_carplay d'abord !"
+        exit 1
+        ;;
+    *)
+        echo "[ERREUR] extended_carplay (libCarPlayHMILib) inattendu : $HMI_SHA"
+        exit 1
+        ;;
+esac
+echo "[OK] Profil détecté : $PROFILE (extended_carplay installé)"
 
 # 2. Bibliothèques et binaires du firmware cible (offsets des hooks)
-check_sha256 \
-    /usr/lib/cinemo/libNmeCarPlay.so \
-    35d2cef724429e68bb7bc296d06d718cbb8ef5ae6d89039ea1ade21f34f65dd7 \
-    "libNmeCarPlay.so (AirPlay/CarPlay 320.17.2)"
-check_sha256 \
-    /usr/lib/libiap.so \
-    333193f1fa1546dc524bebdb438c00e7abc5d73a444283244c28907fc2bfcf2a \
-    "libiap.so (iAP2)"
-check_sha256 \
-    /usr/lib/ovip/Nav/libNavigationAppLogicLib.so.1.0.0 \
-    656c54691cf840ab43aa67b01378dd50108bc83565bac09a068d4d6c5c1f31fb \
-    "libNavigationAppLogicLib (CClusterDisplay/NavigationApp)"
-check_sha256 \
-    /usr/bin/ExportController \
-    75a393a89d79b8c7112a13d4cc3482d9088f8da23da95fe579569e75ce2106eb \
-    "ExportController (mediahook)"
-check_sha256 \
-    /usr/bin/ExportProtocol \
-    d7b2c6d41fc83c00e70f3d17c2f858ab9b9f4c7cd00ab00710a1ad51f568a42f \
-    "ExportProtocol (mediahook)"
-check_sha256 \
-    /usr/lib/ovip/Media/libMediaAppLogic.so.1.0.0 \
-    6a6a19095602a1960e8f9acdda37f3da408d01acd531e0a87a879a40483019d2 \
-    "libMediaAppLogic.so (mediahook)"
+if [ "$PROFILE" = "44.07.33.32_NAC-r0" ]; then
+    check_sha256 \
+        /usr/lib/cinemo/libNmeCarPlay.so \
+        35d2cef724429e68bb7bc296d06d718cbb8ef5ae6d89039ea1ade21f34f65dd7 \
+        "libNmeCarPlay.so (AirPlay/CarPlay 320.17.2)"
+    check_sha256 \
+        /usr/lib/libiap.so \
+        333193f1fa1546dc524bebdb438c00e7abc5d73a444283244c28907fc2bfcf2a \
+        "libiap.so (iAP2)"
+    check_sha256 \
+        /usr/lib/ovip/Nav/libNavigationAppLogicLib.so.1.0.0 \
+        656c54691cf840ab43aa67b01378dd50108bc83565bac09a068d4d6c5c1f31fb \
+        "libNavigationAppLogicLib (CClusterDisplay/NavigationApp)"
+    check_sha256 \
+        /usr/bin/ExportController \
+        75a393a89d79b8c7112a13d4cc3482d9088f8da23da95fe579569e75ce2106eb \
+        "ExportController (mediahook)"
+    check_sha256 \
+        /usr/bin/ExportProtocol \
+        d7b2c6d41fc83c00e70f3d17c2f858ab9b9f4c7cd00ab00710a1ad51f568a42f \
+        "ExportProtocol (mediahook)"
+    check_sha256 \
+        /usr/lib/ovip/Media/libMediaAppLogic.so.1.0.0 \
+        6a6a19095602a1960e8f9acdda37f3da408d01acd531e0a87a879a40483019d2 \
+        "libMediaAppLogic.so (mediahook)"
+else
+    check_sha256 \
+        /usr/lib/cinemo/libNmeCarPlay.so \
+        5535f0011af8cd7d05f9ecadf8eadf5e1bdf7920a25a6cb895e3e326cf239c0f \
+        "libNmeCarPlay.so (AirPlay/CarPlay 320.17.2)"
+    check_sha256 \
+        /usr/lib/libiap.so \
+        4c3e592a5fc05b029b24d7d7ede8acd84b627229f31a822ac39931266ec57795 \
+        "libiap.so (iAP2)"
+    check_sha256 \
+        /usr/lib/ovip/Nav/libNavigationAppLogicLib.so.1.0.0 \
+        b084ec419171f9426b2d00fc05a1260f46dbf1cd8f03a1c07fcf078d7a88bd76 \
+        "libNavigationAppLogicLib (CClusterDisplay/NavigationApp)"
+    check_sha256 \
+        /usr/bin/ExportController \
+        998692b4363552f7d94e7b8194d9bee88a189635bf6f129d6834934cd48e31d7 \
+        "ExportController (mediahook)"
+    check_sha256 \
+        /usr/bin/ExportProtocol \
+        ba4874f91bce3e127e2bb9fbc24e4421df7e64fd25bc26ff5c1e81923ca8ae7b \
+        "ExportProtocol (mediahook)"
+    check_sha256 \
+        /usr/lib/ovip/Media/libMediaAppLogic.so.1.0.0 \
+        fee4091c779812ac9d6464dfb2ad9025744224c0321b2f5605cc9a632fae120d \
+        "libMediaAppLogic.so (mediahook)"
+fi
 
 # 3. Périphériques matériels VPU et /dev/fb2
 for dev in /dev/mxc_vpu /dev/fb2; do
@@ -144,6 +192,9 @@ fi
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 MOD_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
 PROD_ARCHIVE="${BICP_ARCHIVE:-$MOD_DIR/better_icockpit_cp_payload.tar.gz.prod}"
+if [ -z "${BICP_ARCHIVE:-}" ] && [ "$PROFILE" = "44.06.44.22_NAC-r0" ] && [ -f "$MOD_DIR/better_icockpit_cp_payload_44.06.tar.gz.prod" ]; then
+    PROD_ARCHIVE="$MOD_DIR/better_icockpit_cp_payload_44.06.tar.gz.prod"
+fi
 CLEAR_ARCHIVE="$MOD_DIR/better_icockpit_cp_payload.tar.gz"
 KEY_FILE="${BICP_KEY_FILE:-/proc/version}"
 

@@ -17,7 +17,8 @@ DROPIN_DIR=/etc/systemd/system/brs-amfmcore.service.d
 DROPIN=$DROPIN_DIR/10-better-dab.conf
 QML_DIR=/mnt/mmc_ovip/media/datastore/ui/HMIApplications/Radio/qml/RadioHMILib
 
-EXPECTED_SHA_BRSCORE="98b892f3740cee89d26953fd743b2404ec04a027d9afc5e6954ebc18fb41f28a"
+EXPECTED_SHA_BRSCORE_4407="98b892f3740cee89d26953fd743b2404ec04a027d9afc5e6954ebc18fb41f28a"
+EXPECTED_SHA_BRSCORE_4406="fed91f6fda6919229e69fdb5fdca99921640b044da123f4c73bf5ef4b3d3bf71"
 EXPECTED_SHA_LIB="425b2733059cce11fd7cff2d635fe3f5b303d4e9c7e48ba998c9e136231105e6"
 EXPECTED_SHA_FLASHER="42236d0258e76cfab89cfe056a18418d65cc6a185f4cb1c65a2d833f854fa759"
 EXPECTED_SHA_QML_OVERLAY="eedf44138e5fe3a1ddae1991357c44fe79fbf6f32f40c9526828c36408a1f11b"
@@ -41,14 +42,27 @@ for f in brs-amfmcore.service nonDS_RADIO_0001Skin.qml DS_RADIO_0001Skin.qml non
     fi
 done
 
-# 2. Vérifier l'empreinte exacte de /usr/bin/brsCore (44.07.33.32_NAC-r0)
+# 2. Détecter le profil firmware sur /usr/bin/brsCore (44.07.33.32_NAC-r0 ou 44.06.44.22_NAC-r0)
 cur_sha_brs=$(sha256sum /usr/bin/brsCore | awk '{print $1}')
-if [ "$cur_sha_brs" != "$EXPECTED_SHA_BRSCORE" ]; then
-    echo "[ERREUR] /usr/bin/brsCore ne correspond pas au firmware 44.07.33.32_NAC-r0 !"
-    echo "         attendu : $EXPECTED_SHA_BRSCORE"
-    echo "         actuel  : $cur_sha_brs"
-    exit 1
-fi
+case "$cur_sha_brs" in
+    "$EXPECTED_SHA_BRSCORE_4407")
+        FW_PROFILE="44.07.33.32_NAC-r0"
+        ;;
+    "$EXPECTED_SHA_BRSCORE_4406")
+        FW_PROFILE="44.06.44.22_NAC-r0"
+        if [ -z "${BDAB_ARCHIVE:-}" ] && [ -f "$MOD_DIR/better_dab_payload_44.06.tar.gz.prod" ]; then
+            PROD_ARCHIVE="$MOD_DIR/better_dab_payload_44.06.tar.gz.prod"
+        fi
+        ;;
+    *)
+        echo "[ERREUR] /usr/bin/brsCore ne correspond à aucun firmware pris en charge !"
+        echo "         attendu 44.07 : $EXPECTED_SHA_BRSCORE_4407"
+        echo "         attendu 44.06 : $EXPECTED_SHA_BRSCORE_4406"
+        echo "         actuel        : $cur_sha_brs"
+        exit 1
+        ;;
+esac
+echo "[OK]   Profil firmware détecté : $FW_PROFILE"
 
 TMP_DIR=""
 mount_root_rw=0

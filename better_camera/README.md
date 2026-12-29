@@ -16,6 +16,8 @@
 
 ### Latest changes
 
+- **2026-12-29:**
+  - **Firmware `44.06.44.22_NAC-r0` support:** automatic firmware profile detection (`44.07.33.32_NAC-r0` and `44.06.44.22_NAC-r0`) and dedicated `DRIVE_0158SkinLogic.qml` variant for `44.06` (without 44.07-only `gsrv2Presence` properties).
 - **2026-12-26:**
   - **Fix for the Park Assist view in fullscreen:** removes the black bars during active Park Assist maneuvers (`DRIVE_0166`, `DRIVE_0167`, `DRIVE_3644`, `DRIVE_3783`), hides the two climate sidebars in Park Assist mode, and keeps the 360° panel and all Park Assist guidance overlays properly aligned in `1920×720` (`fullscreen=2` & `fullscreen=1`).
 - **2026-12-23:**
@@ -59,7 +61,7 @@ Fullscreen mode on a wide display (climate sidebars hidden, 360° panel on the r
 
 ### Good to know
 
-- **Target firmware:** verified for **`44.07.33.32_NAC-r0`**. Run the compatibility check before installation.
+- **Target firmware:** verified for **`44.07.33.32_NAC-r0`** and **`44.06.44.22_NAC-r0`**. Run the compatibility check before installation.
 - **Compatibility with other camera tools:** this module is designed for VisioPark 1/2 parking camera systems. It is independent of single-camera tools.
 - **Reversibility:** no original system file is overwritten. The rollback restores the original camera rendering immediately, without a full restart.
 
@@ -68,7 +70,7 @@ Fullscreen mode on a wide display (climate sidebars hidden, 360° panel on the r
 The module is installed from a computer connected to the same network as the NAC. You only need to copy the module folder to the NAC with a file-transfer client, then run the provided scripts in order.
 
 > [!IMPORTANT]
-> Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is `44.07.33.32_NAC-r0` before changing anything.
+> Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is `44.07.33.32_NAC-r0` or `44.06.44.22_NAC-r0` before changing anything.
 
 #### 1. Copy the `better_camera` folder to the NAC (SCP/SFTP)
 
@@ -225,7 +227,7 @@ Mode plein écran sur dalle large (bandeaux de climatisation masqués, panneau 3
 
 ### Bon à savoir
 
-- **Firmware cible :** vérifié pour **`44.07.33.32_NAC-r0`**. Lancez la vérification de compatibilité avant l'installation.
+- **Firmware cible :** vérifié pour **`44.07.33.32_NAC-r0`** et **`44.06.44.22_NAC-r0`**. Lancez la vérification de compatibilité avant l'installation.
 - **Compatibilité avec les autres outils caméra :** ce module est prévu pour les systèmes de caméra de stationnement VisioPark 1/2. Il est indépendant des outils pour caméra simple.
 - **Réversibilité :** aucun fichier système d'origine n'est écrasé. Le rollback restaure immédiatement le rendu caméra d'origine, sans redémarrage complet.
 
@@ -234,7 +236,7 @@ Mode plein écran sur dalle large (bandeaux de climatisation masqués, panneau 3
 Le module s'installe depuis un ordinateur connecté au même réseau que le NAC. Il suffit de copier le dossier du module sur le NAC avec un client de transfert de fichiers, puis d'exécuter les scripts fournis dans l'ordre.
 
 > [!IMPORTANT]
-> Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware est bien `44.07.33.32_NAC-r0` avant toute modification.
+> Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware est bien `44.07.33.32_NAC-r0` ou `44.06.44.22_NAC-r0` avant toute modification.
 
 #### 1. Copier le dossier `better_camera` sur le NAC (SCP/SFTP)
 
