@@ -53,8 +53,6 @@ rm -f /tmp/better_icockpit_update_view.bplist /tmp/better_icockpit_show_ui.bplis
 rm -f /tmp/better_icockpit_profile /tmp/better_icockpit_view /tmp/better_icockpit_mode
 rm -f /tmp/better_icockpit_dump_h264 /tmp/better_icockpit_cluster.h264
 rm -f /tmp/better_icockpit_mode.sock /tmp/better_icockpit_view.sock /tmp/better_icockpit_navctrl.sock /tmp/better_icockpit_tbt_nav.sock /tmp/better_icockpit_tbt_wake.sock
-# Ancien dossier de sauvegarde (plus utilisé par l'installation ni le rollback)
-rm -rf /Data/mnt-wt/better_icockpit_cp_backup
 
 # Régénère le /etc/windowmanager.conf d'origine du firmware 44.07.33.32_NAC-r0
 # (SHA-256 068e3f6768c6b44e18777cc6bf94ce8b4acf7cd1dfa0e72ad23c0264d242422d).

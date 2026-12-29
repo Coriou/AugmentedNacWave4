@@ -6,6 +6,8 @@ set -eu
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 MOD_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
+BACKUP_DIR=/Data/mnt-wt/better_icockpit_cp_backup
+ROLLBACK_SRC="$SCRIPT_DIR/99_rollback.sh"
 PROD_ARCHIVE="${BICP_ARCHIVE:-$MOD_DIR/better_icockpit_cp_payload.tar.gz.prod}"
 CLEAR_ARCHIVE="$MOD_DIR/better_icockpit_cp_payload.tar.gz"
 KEY_FILE="${BICP_KEY_FILE:-/proc/version}"
@@ -109,35 +111,35 @@ else
     CONF_SRC="$MOD_DIR/better_icockpit_cp.conf"
 fi
 
-for f in "$BIN_SRC" "$HOOK_SRC" "$NAVHOOK_SRC" "$MEDIAHOOK_SRC" "$CONF_SRC"; do
+for f in "$BIN_SRC" "$HOOK_SRC" "$NAVHOOK_SRC" "$MEDIAHOOK_SRC" "$CONF_SRC" "$ROLLBACK_SRC"; do
     if [ ! -f "$f" ]; then
         echo "[ERREUR] Fichier introuvable : $f"
         exit 1
     fi
 done
 
-EXPECTED_SHA="e29cb9e7f81d3be0a97bd94ad16cc25851b150dd766715a3efde2fa27312f0ec"
+EXPECTED_SHA="be1c1a4b8d3ba8ba2b6c63d4fc799b4e2b62e1f0839e10b992e41d9135915c7f"
 ACTUAL_SHA=$(sha256sum "$BIN_SRC" | awk '{print $1}')
 if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
     echo "[ERREUR] SHA-256 inattendu pour $BIN_SRC ($ACTUAL_SHA != $EXPECTED_SHA)"
     exit 1
 fi
 
-EXPECTED_HOOK_SHA="e01f6dba327fdb52b6636359b4b33a128779f886ba20227cfb371027e8cae193"
+EXPECTED_HOOK_SHA="afbad18e4e150b101833515d4e71a6845e7999568e7806dcfde21f8d6c4a6f37"
 ACTUAL_HOOK_SHA=$(sha256sum "$HOOK_SRC" | awk '{print $1}')
 if [ "$ACTUAL_HOOK_SHA" != "$EXPECTED_HOOK_SHA" ]; then
     echo "[ERREUR] SHA-256 inattendu pour $HOOK_SRC ($ACTUAL_HOOK_SHA != $EXPECTED_HOOK_SHA)"
     exit 1
 fi
 
-EXPECTED_NAVHOOK_SHA="e2309f027dab5c6771748f2ef2389cd503472a1d264f4cad5f765466bbe0bb7d"
+EXPECTED_NAVHOOK_SHA="ccd255656a48130b3df281a8cac1d202ee635e6ddeef603eb607e9ca5d9ce511"
 ACTUAL_NAVHOOK_SHA=$(sha256sum "$NAVHOOK_SRC" | awk '{print $1}')
 if [ "$ACTUAL_NAVHOOK_SHA" != "$EXPECTED_NAVHOOK_SHA" ]; then
     echo "[ERREUR] SHA-256 inattendu pour $NAVHOOK_SRC ($ACTUAL_NAVHOOK_SHA != $EXPECTED_NAVHOOK_SHA)"
     exit 1
 fi
 
-EXPECTED_MEDIAHOOK_SHA="441c144d8eb3e07853fa55b8de3c1d7542cd86673f334649c1395db924b0f721"
+EXPECTED_MEDIAHOOK_SHA="67ede523abd22b1c43f9e30b7d0f4d24b21efe59a77a31fa673da3a8c359131d"
 ACTUAL_MEDIAHOOK_SHA=$(sha256sum "$MEDIAHOOK_SRC" | awk '{print $1}')
 if [ "$ACTUAL_MEDIAHOOK_SHA" != "$EXPECTED_MEDIAHOOK_SHA" ]; then
     echo "[ERREUR] SHA-256 inattendu pour $MEDIAHOOK_SRC ($ACTUAL_MEDIAHOOK_SHA != $EXPECTED_MEDIAHOOK_SHA)"
@@ -200,10 +202,11 @@ if [ ! -f /etc/better_icockpit_cp.conf ]; then
 else
     # Nettoyage des anciennes clés inutilisées ou codées en dur (profil / WM / fb2).
     sed -i '/^log_file=/d; /^main_width=/d; /^main_height=/d; /^main_phys_width_mm=/d; /^main_phys_height_mm=/d; /^main_max_fps=/d; /^view_area_x=/d; /^view_area_y=/d; /^view_area_w=/d; /^view_area_h=/d; /^safe_top=/d; /^safe_bottom=/d; /^safe_left=/d; /^safe_right=/d; /^vpu_device=/d; /^vpu_main_reorder=/d; /^vpu_cluster_reorder=/d; /^carplay_ctrl_port=/d; /^carplay_main_port=/d; /^carplay_cluster_port=/d; /^iap2_rtsp_port=/d; /^carplay_show_eta=/d; /^carplay_show_speed_limit=/d; /^carplay_show_compass=/d; /^carplay_maneuver_layout=/d; /^carplay_maps_presentation=/d; /^carplay_cluster_url_options=/d; /^wm_client_name=/d; /^wm_priority=/d; /^auto_fb2=/d; /^fb2_device=/d; /^cluster_width=/d; /^cluster_height=/d; /^cluster_phys_width_mm=/d; /^cluster_phys_height_mm=/d' /etc/better_icockpit_cp.conf
-    sed -i 's|^carplay_cluster_url=maps:/car/instrumentcluster\(/map\)\?$|carplay_cluster_url=maps:/car/instrumentcluster?showETA=no\&showSpeedLimit=yes\&showCompass=user\&maneuverLayout=rightAligned|' /etc/better_icockpit_cp.conf
+    sed -i 's|^carplay_cluster_url=maps:/car/instrumentcluster\(/map\)\?$|carplay_cluster_url=maps:/car/instrumentcluster/map?showETA=no\&showSpeedLimit=user\&showCompass=user|; s|^carplay_cluster_url=maps:/car/instrumentcluster?showETA=no&showSpeedLimit=yes&showCompass=user&maneuverLayout=rightAligned$|carplay_cluster_url=maps:/car/instrumentcluster/map?showETA=no\&showSpeedLimit=user\&showCompass=user|; s|^carplay_cluster_url=maps:/car/instrumentcluster?showETA=no&showSpeedLimit=user&showCompass=user&maneuverLayout=rightAligned$|carplay_cluster_url=maps:/car/instrumentcluster/map?showETA=no\&showSpeedLimit=user\&showCompass=user|' /etc/better_icockpit_cp.conf
     grep -q '^cluster_max_fps=' /etc/better_icockpit_cp.conf || echo 'cluster_max_fps=30' >> /etc/better_icockpit_cp.conf
     grep -q '^cluster_hide_when_inactive=' /etc/better_icockpit_cp.conf || echo 'cluster_hide_when_inactive=1' >> /etc/better_icockpit_cp.conf
-    grep -q '^carplay_cluster_url=' /etc/better_icockpit_cp.conf || echo 'carplay_cluster_url=maps:/car/instrumentcluster?showETA=no&showSpeedLimit=yes&showCompass=user&maneuverLayout=rightAligned' >> /etc/better_icockpit_cp.conf
+    grep -q '^carplay_cluster_url=' /etc/better_icockpit_cp.conf || echo 'carplay_cluster_url=maps:/car/instrumentcluster/map?showETA=no&showSpeedLimit=user&showCompass=user' >> /etc/better_icockpit_cp.conf
+    grep -q '^carplay_cluster_url_notbt=' /etc/better_icockpit_cp.conf || echo 'carplay_cluster_url_notbt=maps:/car/instrumentcluster?showETA=no&showSpeedLimit=user&showCompass=user&maneuverLayout=rightAligned' >> /etc/better_icockpit_cp.conf
     grep -q '^carplay_personal_cluster_url=' /etc/better_icockpit_cp.conf || echo 'carplay_personal_cluster_url=maps:/car/instrumentcluster/map?showETA=no&showSpeedLimit=no&showCompass=no' >> /etc/better_icockpit_cp.conf
     grep -q '^cluster_profile=' /etc/better_icockpit_cp.conf || echo 'cluster_profile=auto' >> /etc/better_icockpit_cp.conf
     sed -i 's|^log_max_kb=1024$|log_max_kb=512|' /etc/better_icockpit_cp.conf
@@ -281,6 +284,12 @@ EOF
 
 systemctl daemon-reload
 systemctl enable better-icockpit-cp.service
+
+mkdir -p "$BACKUP_DIR"
+cp -f "$ROLLBACK_SRC" "$BACKUP_DIR/99_rollback.sh"
+chmod 0755 "$BACKUP_DIR/99_rollback.sh"
+sync
+echo "[OK] Script de rollback copié : $BACKUP_DIR/99_rollback.sh"
 
 echo "=== better_icockpit_cp installé ==="
 echo "Reboot requis pour charger les hooks (navapp/mms/oip-pi-dipo/ExportController/ExportProtocol/MediaApp), /etc/windowmanager.conf et /etc/wayland/compositor.conf."
