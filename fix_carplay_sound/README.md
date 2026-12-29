@@ -81,14 +81,12 @@ chmod +x *
    ```
 
 > [!NOTE]
-> `/tmp` is cleared on reboot. To roll back later, copy `fix_carplay_sound` to `/tmp` again first; the backup stays in `/Data/mnt-wt/fix_carplay_sound_backup`.
+> `/tmp` is cleared on reboot, but `01_backup.sh` stores a persistent copy of `99_rollback.sh` in `/Data/mnt-wt/fix_carplay_sound_backup/` alongside the backup.
 
 #### Rollback
 
 ```sh
-cd /tmp/fix_carplay_sound/scripts
-chmod +x *
-./99_rollback.sh
+sh /Data/mnt-wt/fix_carplay_sound_backup/99_rollback.sh
 reboot
 ```
 
@@ -177,14 +175,12 @@ chmod +x *
    ```
 
 > [!NOTE]
-> `/tmp` est vidé au redémarrage. Pour un rollback ultérieur, recopiez d'abord `fix_carplay_sound` dans `/tmp` ; la sauvegarde reste dans `/Data/mnt-wt/fix_carplay_sound_backup`.
+> `/tmp` est vidé au redémarrage, mais `01_backup.sh` conserve une copie persistante de `99_rollback.sh` dans `/Data/mnt-wt/fix_carplay_sound_backup/` avec la sauvegarde.
 
 #### Rollback
 
 ```sh
-cd /tmp/fix_carplay_sound/scripts
-chmod +x *
-./99_rollback.sh
+sh /Data/mnt-wt/fix_carplay_sound_backup/99_rollback.sh
 reboot
 ```
 

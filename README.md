@@ -80,7 +80,7 @@ More images in [`screenshots/`](screenshots/).
 1. Copy the module folder to `/tmp` on the NAC via SCP/SFTP (e.g., WinSCP).
 2. Open a terminal on the NAC, `cd` into the module's `scripts` folder, and run `chmod +x *`.
 3. Run the scripts in order: `00_preflight_check.sh` (read-only compatibility check), `01_backup.sh`, then `02_apply_...sh`. Check each module's README for exact steps.
-4. To undo a module, run its `99_rollback.sh` script (backups stay in `/Data/mnt-wt/`). Since `/tmp` is cleared on reboot, re-upload the module folder if needed, or run the copy saved in `/Data/mnt-wt/` when available.
+4. To undo a module, run its persistent rollback script saved in `/Data/mnt-wt/<module>_backup/99_rollback.sh` (backups stay in `/Data/mnt-wt/` even after `/tmp` is cleared on reboot).
 
 Modules are independent: install only what you want, in any order.
 
@@ -189,7 +189,7 @@ Autres captures dans [`screenshots/`](screenshots/).
 1. Copiez le dossier du module dans `/tmp` sur le NAC via SCP/SFTP (par exemple avec WinSCP).
 2. Ouvrez un terminal sur le NAC, placez-vous dans le sous-dossier `scripts` du module et exécutez `chmod +x *`.
 3. Lancez les scripts dans l'ordre : `00_preflight_check.sh` (lecture seule), `01_backup.sh`, puis `02_apply_...sh`. Consultez le README de chaque module pour le détail.
-4. Pour annuler l'installation d'un module, exécutez son script `99_rollback.sh` (les sauvegardes restent dans `/Data/mnt-wt/`). Comme `/tmp` est vidé au redémarrage, recopiez le dossier du module dans `/tmp` si nécessaire, ou lancez la copie conservée dans `/Data/mnt-wt/` lorsqu'elle est présente.
+4. Pour annuler l'installation d'un module, lancez son script de rollback persistant conservé dans `/Data/mnt-wt/<module>_backup/99_rollback.sh` (les sauvegardes restent dans `/Data/mnt-wt/` même après vidage de `/tmp` au redémarrage).
 
 Les modules sont indépendants : installez uniquement ceux qui vous intéressent, dans l'ordre de votre choix.
 

@@ -72,14 +72,12 @@ chmod +x *
    ```
 
 > [!NOTE]
-> `/tmp` is cleared on reboot. To roll back later, copy `enable-tmc` to `/tmp` again first; the backup stays in `/Data/mnt-wt/enable_tmc_backup`.
+> `/tmp` is cleared on reboot, but `01_backup.sh` stores a persistent copy of `99_rollback.sh` in `/Data/mnt-wt/enable_tmc_backup/` alongside the backup.
 
 #### Rollback
 
 ```sh
-cd /tmp/enable-tmc/scripts
-chmod +x *
-./99_rollback.sh
+sh /Data/mnt-wt/enable_tmc_backup/99_rollback.sh
 reboot
 ```
 
@@ -163,14 +161,12 @@ chmod +x *
    ```
 
 > [!NOTE]
-> `/tmp` est vidé au redémarrage. Pour un rollback ultérieur, recopiez d'abord `enable-tmc` dans `/tmp` ; la sauvegarde reste dans `/Data/mnt-wt/enable_tmc_backup`.
+> `/tmp` est vidé au redémarrage, mais `01_backup.sh` conserve une copie persistante de `99_rollback.sh` dans `/Data/mnt-wt/enable_tmc_backup/` avec la sauvegarde.
 
 #### Rollback
 
 ```sh
-cd /tmp/enable-tmc/scripts
-chmod +x *
-./99_rollback.sh
+sh /Data/mnt-wt/enable_tmc_backup/99_rollback.sh
 reboot
 ```
 

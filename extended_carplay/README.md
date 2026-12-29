@@ -80,14 +80,12 @@ chmod +x *
 After rebooting, plug in an iPhone and open CarPlay to check that it fills the 10" screen, touch works on the left dock and right edge, the *Climate* key opens climate controls, and the *Phone* key opens the CarPlay dashboard.
 
 > [!NOTE]
-> `/tmp` is cleared on reboot. To roll back later, copy `extended_carplay` to `/tmp` again first; the backup stays in `/Data/mnt-wt/extended_carplay_backup`.
+> `/tmp` is cleared on reboot, but `01_backup.sh` stores a persistent copy of `99_rollback.sh` in `/Data/mnt-wt/extended_carplay_backup/` alongside the backup.
 
 #### Rollback
 
 ```sh
-cd /tmp/extended_carplay/scripts
-chmod +x *
-./99_rollback.sh
+sh /Data/mnt-wt/extended_carplay_backup/99_rollback.sh
 reboot
 ```
 
@@ -180,14 +178,12 @@ chmod +x *
 Après le redémarrage, branchez un iPhone et ouvrez CarPlay pour vérifier le plein écran 10", le tactile sur le dock gauche et le bord droit, la touche *Clim* et la touche *Téléphone*.
 
 > [!NOTE]
-> `/tmp` est vidé au redémarrage. Pour un rollback ultérieur, recopiez d'abord `extended_carplay` dans `/tmp` ; la sauvegarde reste dans `/Data/mnt-wt/extended_carplay_backup`.
+> `/tmp` est vidé au redémarrage, mais `01_backup.sh` conserve une copie persistante de `99_rollback.sh` dans `/Data/mnt-wt/extended_carplay_backup/` avec la sauvegarde.
 
 #### Rollback
 
 ```sh
-cd /tmp/extended_carplay/scripts
-chmod +x *
-./99_rollback.sh
+sh /Data/mnt-wt/extended_carplay_backup/99_rollback.sh
 reboot
 ```
 
