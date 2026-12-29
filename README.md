@@ -21,11 +21,6 @@ The project is built around three promises:
 > - **Always keep a backup:** every module includes a backup and rollback procedure so you can undo it at any time.
 > - **Language:** all `README.md` files are bilingual, English first then French. The detailed technical architecture guides remain in French.
 
-> [!IMPORTANT]
-> **Experimental firmware `44.06.44.22_NAC-r0` support (in testing):**
-> Support for **`44.06.44.22_NAC-r0`** across all modules (`better_camera`, `better_dab`, `better_icockpit_cp`, `enable-tmc`, `extended_carplay`, `fix_carplay_sound`) is available on the dedicated [**`test/fw4406`**](https://github.com/smeukinou/AugmentedNacWave4/tree/test/fw4406) branch (automatic firmware profile detection, dedicated `44.06` payloads, and `44.06` QML variant).
-> **This branch is still under testing** — make sure to run `00_preflight_check.sh` and `01_backup.sh` before applying any module.
-
 ---
 
 ### What changes in the car
@@ -133,11 +128,6 @@ Le projet repose sur trois engagements :
 > - **Compatibilité firmware :** les modules caméra, DAB+, CarPlay double écran i-Cockpit, trafic et son CarPlay sont vérifiés pour les firmwares **`44.07.33.32_NAC-r0`** et **`44.06.44.22_NAC-r0`**. Extended CarPlay est vérifié pour **`44.07.33.32_NAC-r0`**, **`44.06.44.22_NAC-r0`** et **`42.03.33.42_NAC-r0`**. Chaque module inclut une vérification de compatibilité à lancer avant l'installation.
 > - **Toujours conserver une sauvegarde :** chaque module inclut une procédure de sauvegarde et de rollback pour pouvoir tout annuler à tout moment.
 > - **Langue :** tous les `README.md` sont bilingues, anglais puis français. Les guides techniques d'architecture détaillés restent en français.
-
-> [!IMPORTANT]
-> **Support expérimental du firmware `44.06.44.22_NAC-r0` (en cours de test) :**
-> La prise en charge du firmware **`44.06.44.22_NAC-r0`** pour l'ensemble des modules (`better_camera`, `better_dab`, `better_icockpit_cp`, `enable-tmc`, `extended_carplay`, `fix_carplay_sound`) est disponible sur la branche dédiée [**`test/fw4406`**](https://github.com/smeukinou/AugmentedNacWave4/tree/test/fw4406) (détection automatique du profil firmware, archives dédiées `44.06` et variante QML `44.06`).
-> **Cette branche est encore en test** — veillez à bien exécuter `00_preflight_check.sh` et `01_backup.sh` avant toute installation.
 
 ---
 
