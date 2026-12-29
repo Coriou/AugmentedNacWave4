@@ -32,6 +32,7 @@ BKP_FLI="$BACKUP_DIR/DabApp_stock.fli"
 MARKER_FILE="$BACKUP_DIR/dsp_flashed_mot.marker"
 
 EXPECTED_SHA_STOCK_FLI="fa44b438501823997e20d8703157f36962932df6dd0d7ce04b0697b5f0c0f1da"
+EXPECTED_SHA_STOCK_FLI_4406="e66cb17992f6676f8d047d5d8872d9da96e4cbbe29efb10d30ac8fa9de552d14"
 EXPECTED_SHA_MOT_FLI="c55d4294ad376df5fd048e4c054259dab93ce3ee9519c7b5054af6ff98503b69"
 
 echo "=== Better DAB Phase 2 : Flash DSP TI DRA416 (MOT Slideshow) ==="
@@ -66,10 +67,11 @@ fi
 # 1. Vérification SHA-256 + intégrité FLI (magic + CRC-32) des deux images AVANT de toucher au matériel
 echo "[1/5] Vérification SHA-256 & CRC-32 de DabApp_stock.fli..."
 actual_stock=$(sha256sum "$STOCK_FLI" | awk '{print $1}')
-if [ "$actual_stock" != "$EXPECTED_SHA_STOCK_FLI" ]; then
+if [ "$actual_stock" != "$EXPECTED_SHA_STOCK_FLI" ] && [ "$actual_stock" != "$EXPECTED_SHA_STOCK_FLI_4406" ]; then
     echo "[ERREUR] SHA-256 inattendu pour $STOCK_FLI"
-    echo "         attendu : $EXPECTED_SHA_STOCK_FLI"
-    echo "         actuel  : $actual_stock"
+    echo "         attendu 44.07 : $EXPECTED_SHA_STOCK_FLI"
+    echo "         attendu 44.06 : $EXPECTED_SHA_STOCK_FLI_4406"
+    echo "         actuel        : $actual_stock"
     exit 1
 fi
 "$FLASHER" verify "$STOCK_FLI"

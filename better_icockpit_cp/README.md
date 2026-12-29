@@ -20,6 +20,7 @@
 
 > **Last updated:** 2026-12-29
 
+- **Firmware `44.06.44.22_NAC-r0` support:** automatic firmware profile detection (`44.07.33.32_NAC-r0` and `44.06.44.22_NAC-r0`), multi-firmware `mediahook.c` (`ExportController`, `ExportProtocol`, `libMediaAppLogic.so`), and dedicated `44.06` `.prod` archive.
 - **Visteon cluster support & automatic detection:** Visteon instrument clusters are now properly supported and automatically detected (`cluster_profile=auto`), with dedicated `800×480` full-screen geometry (`155×87 mm`).
 - **Configurable Turn-by-Turn & safe area options:** added `tbt_enabled`, `tbt_eta_enabled`, `carplay_cluster_url_notbt`, and `safe_area_*` overrides in `/etc/better_icockpit_cp.conf`, applied on iPhone replug without rebooting.
 - **Improved Turn-by-Turn guidance & cluster behavior:** road-number-prefixed street names, more accurate roundabout/U-turn/sharp-turn arrows, clean arrival auto-clear, automatic hiding in *Dials* view when no maneuver is imminent, and High-Fidelity Touch.
@@ -50,7 +51,7 @@ Photos taken in a real NAC Wave 4 (Cirocco i-Cockpit cluster):
 
 ### Good to know
 
-- **Target firmware:** verified exclusively for **`44.07.33.32_NAC-r0`**. Always run the compatibility check before installation.
+- **Target firmware:** verified for **`44.07.33.32_NAC-r0`** and **`44.06.44.22_NAC-r0`**. Always run the compatibility check before installation.
 - **Required companion (`extended_carplay`):** [`extended_carplay`](../extended_carplay/README.md) is required by `00_preflight_check.sh` (which verifies the `libCarPlayHMILib.so.1.0.0` checksum) and enables the full `1920×720` central display. Your i-Cockpit cluster must also have LVDS2 output enabled (`ERG_OVIP_DBZ_BTEL_ATT_DG_ECRAN_SECOND_000`).
 - **Cluster compatibility (Cirocco & Visteon):** both **Cirocco** (`210×116 mm`) and **Visteon** (`155×87 mm`, `800×480` full-screen `1:1`) i-Cockpit clusters are supported, with **automatic detection** (`cluster_profile=auto`). Manual override remains available via `cluster_profile` (`cirocco` or `visteon`).
 - **Wireless CarPlay adapter (Carlinkit):** dual-screen mode was **tested successfully on a Carlinkit 5.0 "2air"** adapter running firmware **`2025.12.29.1746`**. **Important:** **High Speed mode must be enabled** in the adapter settings for smooth dual-stream operation.
@@ -61,7 +62,7 @@ Photos taken in a real NAC Wave 4 (Cirocco i-Cockpit cluster):
 The module is installed from a computer connected to the same network as the NAC. You only need to copy the module folder to the NAC with a file-transfer client, then run the provided scripts in order.
 
 > [!IMPORTANT]
-> Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is `44.07.33.32_NAC-r0` before changing anything.
+> Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is `44.07.33.32_NAC-r0` or `44.06.44.22_NAC-r0` before changing anything.
 
 > **Prefer a guided tool?** You can also install this mod using **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** instead of running the manual SSH commands below.
 
@@ -125,7 +126,7 @@ sh /Data/mnt-wt/better_icockpit_cp_backup/99_rollback.sh
 reboot
 ```
 
-This removes all module files, systemd services/drop-ins, and regenerates the stock `/etc/windowmanager.conf` and `/etc/wayland/compositor.conf` for `44.07.33.32_NAC-r0`.
+This removes all module files, systemd services/drop-ins, and regenerates the stock `/etc/windowmanager.conf` and `/etc/wayland/compositor.conf` for `44.07.33.32_NAC-r0` / `44.06.44.22_NAC-r0`.
 
 ### Configuration (`/etc/better_icockpit_cp.conf`)
 
@@ -197,7 +198,7 @@ Photos prises dans un vrai NAC Wave 4 (combiné i-Cockpit Cirocco) :
 
 ### Bon à savoir
 
-- **Firmware cible :** vérifié exclusivement pour **`44.07.33.32_NAC-r0`**. Lancez toujours la vérification de compatibilité avant l'installation.
+- **Firmware cible :** vérifié pour **`44.07.33.32_NAC-r0`** et **`44.06.44.22_NAC-r0`**. Lancez toujours la vérification de compatibilité avant l'installation.
 - **Compagnon requis (`extended_carplay`) :** [`extended_carplay`](../extended_carplay/README.md) est requis par `00_preflight_check.sh` (qui vérifie l'empreinte de `libCarPlayHMILib.so.1.0.0`) et permet de profiter du plein écran `1920×720` sur l'écran central. Le combiné i-Cockpit doit également avoir la sortie LVDS2 active (`ERG_OVIP_DBZ_BTEL_ATT_DG_ECRAN_SECOND_000`).
 - **Compatibilité combiné (Cirocco & Visteon) :** les combinés i-Cockpit **Cirocco** (`210×116 mm`) et **Visteon** (`155×87 mm`, plein écran `800×480` 1:1) sont tous deux supportés, avec **détection automatique** (`cluster_profile=auto`). Un forçage manuel reste possible via `cluster_profile` (`cirocco` ou `visteon`).
 - **Adaptateur CarPlay sans fil (Carlinkit) :** le double écran a été **testé avec succès sur un adaptateur Carlinkit 5.0 "2air"** avec le firmware **`2025.12.29.1746`**. **Impératif :** le mode **High Speed** doit être activé dans les réglages de l'adaptateur pour assurer la fluidité du double flux.
@@ -208,7 +209,7 @@ Photos prises dans un vrai NAC Wave 4 (combiné i-Cockpit Cirocco) :
 Le module s'installe depuis un ordinateur connecté au même réseau que le NAC. Il suffit de copier le dossier du module sur le NAC avec un client de transfert de fichiers, puis d'exécuter les scripts fournis dans l'ordre.
 
 > [!IMPORTANT]
-> Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware est bien `44.07.33.32_NAC-r0` avant toute modification.
+> Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware est bien `44.07.33.32_NAC-r0` ou `44.06.44.22_NAC-r0` avant toute modification.
 
 > **Vous préférez un outil guidé ?** Vous pouvez également utiliser **[OpenMyNacWider](https://github.com/smeukinou/OpenMyNacWider)** pour l'installation au lieu des commandes SSH manuelles ci-dessous.
 
@@ -272,7 +273,7 @@ sh /Data/mnt-wt/better_icockpit_cp_backup/99_rollback.sh
 reboot
 ```
 
-Le script supprime tous les fichiers, services et drop-ins systemd du module, puis régénère les fichiers d'origine `/etc/windowmanager.conf` et `/etc/wayland/compositor.conf` du firmware `44.07.33.32_NAC-r0`.
+Le script supprime tous les fichiers, services et drop-ins systemd du module, puis régénère les fichiers d'origine `/etc/windowmanager.conf` et `/etc/wayland/compositor.conf` des firmwares `44.07.33.32_NAC-r0` / `44.06.44.22_NAC-r0`.
 
 ### Configuration (`/etc/better_icockpit_cp.conf`)
 

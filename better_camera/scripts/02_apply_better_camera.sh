@@ -1,5 +1,6 @@
 #!/bin/sh
-# 02_apply_better_camera.sh — Installe Better Camera v2.2 (Fix couleurs VP1 + Fullscreen 1920x720 VP1 & VP2 + Double-clic camera avant) sur NAC Wave4 (44.07.33.32_NAC-r0)
+# 02_apply_better_camera.sh — Installe Better Camera v2.2 (Fix couleurs VP1 + Fullscreen 1920x720 VP1 & VP2 + Double-clic camera avant)
+# Profils pris en charge : NAC Wave4 44.07.33.32_NAC-r0 et 44.06.44.22_NAC-r0
 set -eu
 
 BACKUP_DIR=/Data/mnt-wt/better_camera_backup
@@ -20,12 +21,14 @@ DROPIN_DRIVE=$DROPIN_DRIVE_DIR/10-better-camera.conf
 EXPECTED_SHA_BC="c2d5eb46a921e351a4dcd040b73a148d183c4350ae324fc4a1a8f1229f5b795c"
 EXPECTED_SHA_HMI="3ec14191cafe1a408b9790c2bcf56d859c556af28a2841fddb70eaeabb42de83"
 EXPECTED_SHA_DRIVE_HOOK="b974e96b451fbeec34ba819913af62f89b65c49eee1d56419dc8dfbf267fcae8"
-EXPECTED_SHA_QML="5cb648bd6f0af2a6ecde8b409649486ac04ee1bc771a8bd7fe518d8b777b998f"
+EXPECTED_SHA_QML_4407="5cb648bd6f0af2a6ecde8b409649486ac04ee1bc771a8bd7fe518d8b777b998f"
+EXPECTED_SHA_QML_4406="cf0f2c003d991ca066d343d6102bcc987fdb1c1b044268167368241e7afcfcc1"
 EXPECTED_SHA_QML_0166="b85070c9d9db82b17be59224337c476dfe537f69ff09e47469233ff1a885df13"
 EXPECTED_SHA_QML_0167="e104a5adae94946d34bf51ff68895c76cd1e0c7002c09e2437783fd218c771d5"
 EXPECTED_SHA_QML_3644="dd2686750d70a2dd5203e694e4ecf6d2c7f741c85cab7ae18465f103f71e99eb"
 EXPECTED_SHA_QML_3783="ce3f8ebde52119b62d0efa502941a38e38b3c341fd88e4b817bcc9460342bb26"
-EXPECTED_SHA_DRIVE_STOCK="03b6472bcb1bad9db5e9ed1c9e8315f31e80defd60f7a535bee4751df21cd248"
+EXPECTED_SHA_DRIVE_STOCK_4407="03b6472bcb1bad9db5e9ed1c9e8315f31e80defd60f7a535bee4751df21cd248"
+EXPECTED_SHA_DRIVE_STOCK_4406="e6d338a98b063dc13a4de6934add1ca88403a09208d23e33803dc9fe20082826"
 
 for f in ovip-parking-aid.service 99_rollback.sh \
          DRIVE_0158SkinLogic.qml DRIVE_0166SkinLogic.qml \
@@ -687,14 +690,19 @@ fi
 mv -f "$LIB_DRIVE_HOOK.tmp" "$LIB_DRIVE_HOOK"
 chmod 755 "$LIB_DRIVE_HOOK"
 
-# 3. Nettoyage éventuel d'un ancien patch binaire v2.0/v2.1 sur libDriveHMILib.so.1.0.0 (désormais 100 % LD_PRELOAD)
+# 3. Détection du profil firmware + nettoyage éventuel d'un ancien patch binaire v2.0/v2.1 sur libDriveHMILib.so.1.0.0
 cur_sha_drive=$(sha256sum "$LIB_DRIVE" | awk '{print $1}')
-if [ "$cur_sha_drive" != "$EXPECTED_SHA_DRIVE_STOCK" ] && [ -f "$BACKUP_DIR/libDriveHMILib.so.1.0.0" ]; then
+if [ "$cur_sha_drive" != "$EXPECTED_SHA_DRIVE_STOCK_4407" ] && [ "$cur_sha_drive" != "$EXPECTED_SHA_DRIVE_STOCK_4406" ] && [ -f "$BACKUP_DIR/libDriveHMILib.so.1.0.0" ]; then
     chmod u+w "$LIB_DRIVE" 2>/dev/null || true
     cp -a "$BACKUP_DIR/libDriveHMILib.so.1.0.0" "$LIB_DRIVE"
     cur_sha_drive=$(sha256sum "$LIB_DRIVE" | awk '{print $1}')
     echo "[OK] libDriveHMILib.so.1.0.0 restauré stock ($cur_sha_drive)"
 fi
+FW_PROFILE="44.07.33.32_NAC-r0"
+if [ "$cur_sha_drive" = "$EXPECTED_SHA_DRIVE_STOCK_4406" ]; then
+    FW_PROFILE="44.06.44.22_NAC-r0"
+fi
+echo "[OK] Profil firmware détecté : $FW_PROFILE"
 
 # 4. Configuration par défaut (modifiable sans réinstaller)
 cat > "$CONF" <<'EOF_CONF'
@@ -743,9 +751,59 @@ EOF_SVC_DRIVE
 sync
 mount -o remount,ro / 2>/dev/null || true
 
-# 6. Déploiement de DRIVE_0158SkinLogic.qml adapté 1920x720 (x=0, width=1920, alignement masks + voiture 360 + pare-chocs zoom)
+# 6. Déploiement de DRIVE_0158SkinLogic.qml adapté 1920x720 (variante 44.07 avec GSR2 ou 44.06 sans GSR2)
 mount -o remount,rw /mnt/mmc_ovip
-base64 -d <<'EOF_QML' | gunzip > "$QML.tmp"
+if [ "$FW_PROFILE" = "44.06.44.22_NAC-r0" ]; then
+    EXPECTED_SHA_QML="$EXPECTED_SHA_QML_4406"
+    base64 -d <<'EOF_QML_4406' | gunzip > "$QML.tmp"
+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
+EOF_QML_4406
+else
+    EXPECTED_SHA_QML="$EXPECTED_SHA_QML_4407"
+    base64 -d <<'EOF_QML' | gunzip > "$QML.tmp"
 H4sIAAAAAAAC/9Uba2/jNvK7f4XWHwr7mlUsPxLHi72F61ybvSa7aZxLgFsUAi3TNhFZFCgqG7fI
 f78hKUuiRfkVu8UZ2IVNzgw5D86LDJmHlHHrN/5bTLwnq2k3K0Qbsq/RgsY8shzbWU79h/xKOAw0
 lgOXjDzjfkjkWOXn2Pcjj2EcDGjAccCH8of1Z8WCDxn34J/EcBtOp1uRoyGjIWZ8YY0o9a1oRr8/
@@ -793,6 +851,7 @@ oEGAZSMgb8VwQKcid1Av6pTXZnn/MZwG4mmkfBWjG3/2cEj0Vx+yczWM2QSBNxNX2zXdYLVlpFcZ
 xqNIwddE1EpM/vKk7MTC94T+Fxg62bpLt/HvL14OSGtxQFrqgc4BCSZPw4p///Ba+R+kr1mwIzQA
 AA==
 EOF_QML
+fi
 
 actual_sha_qml=$(sha256sum "$QML.tmp" | awk '{print $1}')
 if [ "$actual_sha_qml" != "$EXPECTED_SHA_QML" ]; then

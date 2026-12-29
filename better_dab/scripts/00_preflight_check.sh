@@ -1,5 +1,6 @@
 #!/bin/sh
-# 00_preflight_check.sh — Vérification lecture seule avant installation Better DAB (NAC Wave4 44.07.33.32_NAC-r0)
+# 00_preflight_check.sh — Vérification lecture seule avant installation Better DAB
+# Profils pris en charge : NAC Wave4 44.07.33.32_NAC-r0 et 44.06.44.22_NAC-r0
 set -u
 
 ERR=0
@@ -41,9 +42,24 @@ check_sha256() {
 }
 
 echo ""
-echo "=== 3. Empreintes SHA-256 (firmware 44.07.33.32_NAC-r0) ==="
-check_sha256 /usr/bin/brsCore \
-             98b892f3740cee89d26953fd743b2404ec04a027d9afc5e6954ebc18fb41f28a
+echo "=== 3. Détection du profil firmware (SHA-256) ==="
+BRS_SHA=$(sha256sum /usr/bin/brsCore 2>/dev/null | awk '{print $1}')
+PROFILE=""
+case "$BRS_SHA" in
+    98b892f3740cee89d26953fd743b2404ec04a027d9afc5e6954ebc18fb41f28a)
+        PROFILE="44.07.33.32_NAC-r0"
+        ;;
+    fed91f6fda6919229e69fdb5fdca99921640b044da123f4c73bf5ef4b3d3bf71)
+        PROFILE="44.06.44.22_NAC-r0"
+        ;;
+esac
+if [ -n "$PROFILE" ]; then
+    echo "[OK]   /usr/bin/brsCore -> profil $PROFILE (stock)"
+else
+    echo "[FAIL] /usr/bin/brsCore : profil firmware non reconnu"
+    echo "       actuel : $BRS_SHA"
+    ERR=1
+fi
 
 QML_DIR=/mnt/mmc_ovip/media/datastore/ui/HMIApplications/Radio/qml/RadioHMILib
 check_sha256 "$QML_DIR/Custom/nonDS/RADIO_0001Skin.qml" \
@@ -115,7 +131,7 @@ systemctl status ovip-sys-radio-app.service --no-pager 2>/dev/null | head -n 10 
 
 echo ""
 if [ "$ERR" -eq 0 ]; then
-    echo "PREFLIGHT OK : le système correspond au firmware 44.07.33.32_NAC-r0."
+    echo "PREFLIGHT OK : le système correspond au firmware $PROFILE."
 else
     echo "PREFLIGHT ECHOUÉ : vérifiez les erreurs ci-dessus avant de continuer !"
 fi

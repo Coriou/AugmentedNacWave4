@@ -6,7 +6,7 @@
 
 ### Executive summary
 
-**Fix CarPlay Sound** fixes the **overly quiet Siri and CarPlay navigation guidance** on **Continental NAC Wave4** (`44.07.33.32_NAC-r0`). At the same volume setting, Siri and guidance voices become clearly audible, **without making CarPlay music louder** and **without changing the car's built-in voice volume**.
+**Fix CarPlay Sound** fixes the **overly quiet Siri and CarPlay navigation guidance** on **Continental NAC Wave4** (`44.07.33.32_NAC-r0` and `44.06.44.22_NAC-r0`). At the same volume setting, Siri and guidance voices become clearly audible, **without making CarPlay music louder** and **without changing the car's built-in voice volume**.
 
 - **Stability:** the change is tiny and targeted. The module checks compatibility before installation, keeps a backup, and can be fully undone with a rollback.
 - **Performance:** no extra process or background service — the audio system simply uses an existing, more suitable volume level. Zero impact on responsiveness.
@@ -14,6 +14,7 @@
 
 ### Latest changes
 
+- **2026-12-29 — Firmware `44.06.44.22_NAC-r0` support:** adds automatic profile detection and matching offsets for `44.06.44.22_NAC-r0`, plus persistent `99_rollback.sh` backup in `/Data/mnt-wt/fix_carplay_sound_backup/`.
 - **2026-12-14 — First release:** adds the module with compatibility check, backup, installation, and rollback procedures. Siri and CarPlay guidance are now loud enough at normal volume settings.
 
 ### What changes in the car
@@ -35,7 +36,7 @@
 
 ### Good to know
 
-- **Target firmware:** verified for **`44.07.33.32_NAC-r0`**. Run the compatibility check before installation.
+- **Target firmware:** verified for **`44.07.33.32_NAC-r0`** and **`44.06.44.22_NAC-r0`**. Run the compatibility check before installation.
 - **Reversibility:** all changes can be undone at any time from the backup created during installation.
 
 ### Installation
@@ -43,7 +44,7 @@
 The module is installed from a computer connected to the same network as the NAC. You only need to copy the module folder to the NAC with a file-transfer client, then run the provided scripts in order.
 
 > [!IMPORTANT]
-> Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is `44.07.33.32_NAC-r0` before changing anything.
+> Your NAC Wave 4 must already be rooted with SSH/SFTP access. The first script checks that the firmware is `44.07.33.32_NAC-r0` or `44.06.44.22_NAC-r0` before changing anything.
 
 #### 1. Copy the `fix_carplay_sound` folder to the NAC (SCP/SFTP)
 
@@ -145,7 +146,7 @@ The installation, testing, and rollback procedures are described in the Installa
 
 ### Bon à savoir
 
-- **Firmware cible :** vérifié pour **`44.07.33.32_NAC-r0`**. Lancez la vérification de compatibilité avant l'installation.
+- **Firmware cible :** vérifié pour **`44.07.33.32_NAC-r0`** et **`44.06.44.22_NAC-r0`**. Lancez la vérification de compatibilité avant l'installation.
 - **Réversibilité :** toutes les modifications peuvent être annulées à tout moment depuis la sauvegarde créée à l'installation.
 
 ### Installation
@@ -153,7 +154,7 @@ The installation, testing, and rollback procedures are described in the Installa
 Le module s'installe depuis un ordinateur connecté au même réseau que le NAC. Il suffit de copier le dossier du module sur le NAC avec un client de transfert de fichiers, puis d'exécuter les scripts fournis dans l'ordre.
 
 > [!IMPORTANT]
-> Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware est bien `44.07.33.32_NAC-r0` avant toute modification.
+> Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Le premier script vérifie que le firmware est bien `44.07.33.32_NAC-r0` ou `44.06.44.22_NAC-r0` avant toute modification.
 
 #### 1. Copier le dossier `fix_carplay_sound` sur le NAC (SCP/SFTP)
 
