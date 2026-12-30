@@ -6,7 +6,7 @@
 
 > ☕ **Support the project:** [Buy me a coffee on Ko-fi](https://ko-fi.com/smeukinou)
 
-**AugmentedNacWave4** is a collection of optional, reversible mods for **PSA Continental NAC Wave 4** infotainment systems. Each module targets a specific annoyance in the car (camera image quality, CarPlay screen size, dual-screen CarPlay in the i-Cockpit cluster, CarPlay voice volume, Pay-TMC traffic, DAB+ radio UI, or radio station logos) without altering how the rest of the system works.
+**AugmentedNacWave4** is a collection of optional, reversible mods for **PSA / Stellantis Continental NAC Wave 4** infotainment systems (Peugeot, Citroën, DS Automobiles, Opel, Vauxhall, Toyota Proace, and Fiat). Each module targets a specific annoyance in the car (camera image quality, CarPlay screen size, dual-screen CarPlay in the i-Cockpit cluster, CarPlay voice volume, Pay-TMC traffic, DAB+ radio UI, or radio station logos) without altering how the rest of the system works.
 
 Every module checks compatibility before touching anything, backs up the original files, and includes a rollback script to return the unit to stock. The mods are stable and lightweight: they do not overload the NAC (no risk of overheating) and do not slow it down (camera rendering is actually faster than stock). Each module only touches its target feature, leaving navigation, radio, phone, cameras, climate controls, and driving functions working normally with no side effects.
 
@@ -18,6 +18,21 @@ Every module checks compatibility before touching anything, backs up the origina
 > The camera, DAB+, i-Cockpit dual-screen CarPlay, traffic, and CarPlay sound modules are verified on firmwares **`44.07.33.32_NAC-r0`** and **`44.06.44.22_NAC-r0`**. Extended CarPlay is verified on **`44.07.33.32_NAC-r0`**, **`44.06.44.22_NAC-r0`**, and **`42.03.33.42_NAC-r0`**. Run each module's preflight check before installing.
 >
 > All `README.md` files are bilingual (English then French). Detailed technical architecture docs are in French.
+
+---
+
+### Supported Vehicles (NAC Wave 4)
+
+These mods apply to vehicles equipped with a **Continental NAC Wave 4** head unit running a supported firmware (not all model years use NAC Wave 4):
+
+| Brand | Models |
+|---|---|
+| **Peugeot** | 208 / e-208, 2008 / e-2008, 308, 3008, 5008, 508 (SW / PSE), Rifter, Partner |
+| **Citroën** | C3, C3 Aircross, C4 / ë-C4, C4 Picasso / SpaceTourer, C5 Aircross, Berlingo |
+| **DS Automobiles** | DS 3 Crossback, DS 4, DS 7 Crossback, DS 9 |
+| **Opel / Vauxhall** | Corsa / Corsa-e, Mokka / Mokka-e, Crossland X, Grandland X, Combo, Vivaro |
+| **Toyota** | Proace, Proace City |
+| **Fiat** | Scudo, Doblò |
 
 ---
 
@@ -115,7 +130,7 @@ If these mods are useful to you, you can support the project on Ko-fi: **[ko-fi.
 
 > ☕ **Soutenir le projet :** [M'offrir un café sur Ko-fi](https://ko-fi.com/smeukinou)
 
-**AugmentedNacWave4** regroupe des modifications optionnelles et réversibles pour les systèmes multimédia **PSA Continental NAC Wave 4**. Chaque module corrige un point précis dans la voiture (qualité de la caméra, taille de l'écran CarPlay, CarPlay double écran dans le combiné i-Cockpit, volume des voix CarPlay, trafic Pay-TMC, interface radio DAB+ ou logos de stations) sans modifier le fonctionnement du reste du système.
+**AugmentedNacWave4** regroupe des modifications optionnelles et réversibles pour les systèmes multimédia **PSA / Stellantis Continental NAC Wave 4** (Peugeot, Citroën, DS Automobiles, Opel, Vauxhall, Toyota Proace et Fiat). Chaque module corrige un point précis dans la voiture (qualité de la caméra, taille de l'écran CarPlay, CarPlay double écran dans le combiné i-Cockpit, volume des voix CarPlay, trafic Pay-TMC, interface radio DAB+ ou logos de stations) sans modifier le fonctionnement du reste du système.
 
 Chaque module vérifie la compatibilité avant d'agir, sauvegarde les fichiers d'origine et inclut un script de rollback pour revenir à l'état d'origine. Les modifications sont stables et légères : elles ne chargent pas le NAC (aucun risque de surchauffe) et ne le ralentissent pas (le rendu caméra est même accéléré par rapport à l'origine). Chaque module ne touche qu'à sa fonction dédiée, sans effet de bord sur la navigation, la radio, le téléphone, les caméras, la climatisation ou les autres fonctions de conduite.
 
@@ -127,6 +142,21 @@ Chaque module vérifie la compatibilité avant d'agir, sauvegarde les fichiers d
 > Les modules caméra, DAB+, CarPlay double écran i-Cockpit, trafic et son CarPlay sont vérifiés sur les firmwares **`44.07.33.32_NAC-r0`** et **`44.06.44.22_NAC-r0`**. Extended CarPlay est vérifié sur **`44.07.33.32_NAC-r0`**, **`44.06.44.22_NAC-r0`** et **`42.03.33.42_NAC-r0`**. Lancez toujours la vérification de compatibilité du module avant d'installer.
 >
 > Tous les `README.md` sont bilingues (anglais puis français). Les guides d'architecture technique détaillés sont en français.
+
+---
+
+### Véhicules compatibles (NAC Wave 4)
+
+Ces modifications concernent les véhicules équipés d'un autoradio **Continental NAC Wave 4** sur un firmware pris en charge (toutes les années-modèles ne disposent pas d'un NAC Wave 4) :
+
+| Marque | Modèles |
+|---|---|
+| **Peugeot** | 208 / e-208, 2008 / e-2008, 308, 3008, 5008, 508 (SW / PSE), Rifter, Partner |
+| **Citroën** | C3, C3 Aircross, C4 / ë-C4, C4 Picasso / SpaceTourer, C5 Aircross, Berlingo |
+| **DS Automobiles** | DS 3 Crossback, DS 4, DS 7 Crossback, DS 9 |
+| **Opel / Vauxhall** | Corsa / Corsa-e, Mokka / Mokka-e, Crossland X, Grandland X, Combo, Vivaro |
+| **Toyota** | Proace, Proace City |
+| **Fiat** | Scudo, Doblò |
 
 ---
 
