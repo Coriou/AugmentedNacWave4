@@ -18,7 +18,7 @@ Every module checks compatibility before touching anything, backs up the origina
 > [!WARNING]
 > **Before you start**
 >
-> Your NAC Wave 4 must already be rooted with SSH/SFTP access.
+> Your NAC Wave 4 must already be rooted with SSH/SFTP access. To root it, use [ludwig-v/open-my-nac](https://github.com/ludwig-v/open-my-nac).
 >
 > All current modules are verified on firmwares **`44.07.33.32_NAC-r0`** and **`44.06.44.22_NAC-r0`**. The legacy `extended_carplay` module also runs on **`42.03.33.42_NAC-r0`**. Run each module's preflight check before installing.
 >
@@ -157,7 +157,7 @@ Chaque module vérifie la compatibilité avant d'agir, sauvegarde les fichiers d
 > [!WARNING]
 > **Avant de commencer**
 >
-> Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP.
+> Votre NAC Wave 4 doit déjà être rooté avec un accès SSH/SFTP. Pour le rooter, utilisez [ludwig-v/open-my-nac](https://github.com/ludwig-v/open-my-nac).
 >
 > Tous les modules actuels sont vérifiés sur les firmwares **`44.07.33.32_NAC-r0`** et **`44.06.44.22_NAC-r0`**. L'ancien module `extended_carplay` fonctionne aussi sur **`42.03.33.42_NAC-r0`**. Lancez la vérification de compatibilité du module avant d'installer.
 >
