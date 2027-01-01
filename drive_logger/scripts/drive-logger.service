@@ -1,0 +1,26 @@
+[Unit]
+Description=Drive logger (parking signals, read only)
+ConditionPathExists=!/run/prohibit_service_start
+ConditionPathExists=!/mnt/mmc_ovip_rw/drive_logger/disabled
+ConditionPathExists=/mnt/mmc_ovip_rw/drive_logger/drive_logger
+After=media-datastore-rw.service ovip-core-ssw-sensorframework.service
+
+[Service]
+Type=simple
+ExecStart=/mnt/mmc_ovip_rw/drive_logger/drive_logger /mnt/mmc_ovip_rw/drive_logger
+# Never restarted: if it stops, the NAC goes on without it until the next start
+Restart=no
+Nice=19
+IOSchedulingClass=idle
+# First process to go if memory runs out
+OOMScoreAdjust=1000
+LimitAS=33554432
+LimitFSIZE=8388608
+LimitNOFILE=32
+LimitCORE=0
+TimeoutStopSec=8
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=unfocussed.target
