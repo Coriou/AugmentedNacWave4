@@ -1,0 +1,548 @@
+#!/usr/bin/env python3
+"""netcheck - which internet connections does this NAC have, and how good are they? It only reads.
+
+  ./netcheck             one report, on screen and in reports/
+  ./netcheck --watch     repeat it during a drive, until Ctrl+C, then give a summary
+  ./netcheck --test      also send 5 pings to 1.1.1.1 through the Wi-Fi or phone connection (never the car's own)
+
+Options: --host ADDRESS (default 192.168.4.2), --every SECONDS (with --watch: default 30, 10 at least),
+--to FOLDER (default: reports/ next to this file)
+"""
+import argparse
+import ipaddress
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TESTED = "44.07.33.32"
+HIDDEN = "(hidden)"
+# Meaning of the numbers, read in the factory TelematicBoxManagerSvc of the tested firmware
+DATA_TYPES = {1: "GPRS (2G)", 2: "EDGE (2G)", 3: "UMTS (3G)", 4: "HSPA (3G)", 5: "HSPA+ (3G)",
+              0: "none, or a type this firmware has no name for (4G, for instance)"}
+READY = ("ready", "online")
+
+
+class NoAnswer(Exception):
+    pass
+
+
+class Nac:
+    """ssh to the NAC; one connection is shared, so a password is asked once at most."""
+
+    def __init__(self, host, keep=30):
+        self.folder = tempfile.TemporaryDirectory(prefix="netcheck-", dir="/tmp")
+        self.host = host
+        self.base = ["ssh", "-oConnectTimeout=8", "-oServerAliveInterval=5", "-oServerAliveCountMax=3",
+                     "-oStrictHostKeyChecking=accept-new", "-oControlMaster=auto", f"-oControlPersist={keep}",
+                     f"-oControlPath={self.folder.name}/s", "-oLogLevel=ERROR", f"root@{host}"]
+
+    def script(self, arguments=""):
+        """Send scripts/read.sh, return what it printed as {section: [lines]}."""
+        text = (HERE / "scripts/read.sh").read_bytes()
+        try:
+            p = subprocess.run(self.base + [f"nice -n 19 sh -s {arguments}".strip()], input=text,
+                               stdout=subprocess.PIPE, timeout=120)
+            out, code = p.stdout, p.returncode
+        except subprocess.TimeoutExpired as e:
+            out, code = e.stdout or b"", 255
+        if not out.strip():
+            raise NoAnswer(f"The NAC does not answer at {self.host}, or it refused the login. Is it on, and is this laptop on its Wi-Fi?"
+                           if code == 255 else f"Nothing could be read on the NAC (code {code}).")
+        return sections(out.decode(errors="replace"))
+
+    def close(self):
+        subprocess.run(self.base[:-1] + ["-Oexit", self.base[-1]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.folder.cleanup()
+
+
+# ---------- reading the answers
+
+def sections(text):
+    found, current = {}, None
+    for line in text.split("\n"):
+        if line.startswith("## "):
+            current = found.setdefault(line[3:].strip(), [])
+        elif line.startswith(" ") and current is not None:
+            current.append(line[1:].rstrip("\r"))
+    if found and "end" not in found:
+        found.popitem()             # cut in the middle of this one: half an answer could mislead
+    return found
+
+
+def values(lines):
+    return dict(line.split(" ", 1) for line in lines if " " in line)
+
+
+def number(lines):
+    """The whole number in the answer to a getter, or None."""
+    for line in lines or []:
+        m = re.fullmatch(r"\s*u?int(?:16|32|64) (-?\d+)", line)
+        if m:
+            return int(m[1])
+    return None
+
+
+def error(lines):
+    """Why a call gave nothing, in words."""
+    text = " ".join(lines or [])
+    for sign, words in (("NoReply", "no answer in time"), ("Timeout", "no answer in time"), ("no answer", "no answer in time"),
+                        ("UnknownMethod", "not offered by this firmware"), ("AccessDenied", "refused"),
+                        ("NameHasNoOwner", "it has just stopped"), ("ServiceUnknown", "it has just stopped")):
+        if sign in text:
+            return words
+    return "not understood" if text else "not read"
+
+
+def properties(lines):
+    """getConnectionProperties: data available, type, speed, signal, each followed by a "has changed" flag.
+    The values are taken in order, however they are nested."""
+    found = [m[1] for m in (re.fullmatch(r"\s*(?:u?int32|double|boolean) (\S+)", line) for line in lines or []) if m]
+    if len(found) != 8:
+        return None
+    try:
+        v = {"available": int(found[0]) != 0, "type": int(found[2]), "speed": float(found[4]), "signal": int(found[6])}
+    except ValueError:
+        return None
+    # Until the box's first message, the service answers 0, 1, 0, 0 with no flag: that 1 is not a GPRS network
+    v["received"] = "true" in found[1::2] or (v["available"], v["type"], v["speed"], v["signal"]) != (False, 1, 0, 0)
+    return v
+
+
+def services(lines):
+    """connman's GetServices, as a list of flat dicts; only the properties used here are kept. Names are never kept."""
+    found, path = [], []
+    variant = re.compile(r'\s*variant\s+(?:string|boolean|byte|u?int\d+) "?([^"]*)"?')
+    for line in lines or []:
+        if re.fullmatch(r'\s*object path "/net/connman/service/[^"]*"', line):
+            found.append({})
+            path = []
+            continue
+        if not found:
+            continue
+        depth = len(line) - len(line.lstrip())
+        m = re.fullmatch(r'\s*string "(\w+(?:\.\w+)?)"', line)
+        if m:
+            path = [p for p in path if p[0] < depth] + [(depth, m[1])]
+            continue
+        m = variant.fullmatch(line)
+        if m and path:
+            key = ".".join(name for _, name in path)
+            if key in ("Type", "State", "Strength", "Favorite", "Ethernet.Interface"):
+                found[-1].setdefault(key, m[1])
+    return found
+
+
+def interfaces(lines):
+    found = {}
+    for line in lines:
+        f = line.split()
+        if len(f) == 6 and f[0] != "lo":
+            found[f[0]] = {"wifi": f[1] == "wifi", "up": f[2] in ("up", "unknown") and f[3] != "0", "rx": f[4], "tx": f[5],
+                           "addresses": []}
+    return found
+
+
+def addresses(lines, found):
+    current = None
+    for line in lines:
+        m = re.match(r"\d+: ([^:@\s]+)", line)
+        if m:
+            current = found.get(m[1])
+        m = re.match(r"\s+inet6? (\S+)", line)
+        if m and current is not None:
+            current["addresses"].append(m[1])
+
+
+def checked(s, name):
+    """The lines of a section, or None if the NAC could not read it."""
+    lines = s.get(name, [])
+    return lines[:-1] if lines and lines[-1] == "read ok" else None
+
+
+def routes(lines):
+    """Interfaces holding a default route, the preferred one first. None if not read."""
+    if lines is None:
+        return None
+    found = []
+    for line in lines:
+        m = re.search(r"\bdev (\S+)", line)
+        if m and re.match(r"(default|0\.0\.0\.0/0)\s", line):
+            metric = re.search(r"\bmetric (\d+)", line)
+            via = re.search(r"\bvia (\S+)", line)
+            found.append((int(metric[1]) if metric else 0, m[1], via[1] if via else None))
+    return sorted(found, key=lambda r: r[0])
+
+
+def understand(s):
+    """Everything the report needs, from the raw sections."""
+    system, traces = values(s.get("system", [])), values(s.get("box_traces", []))
+    r = {"complete": "end" in s, "firmware": system.get("firmware", ""), "load": system.get("load", ""),
+         "uptime": float(system["uptime"]) if re.fullmatch(r"\d+(\.\d+)?", system.get("uptime", "")) else None}
+    box = {"service": (s.get("box_service") or ["not read"])[0], "usb": traces.get("usb"), "mark": "mark" in traces,
+           "interface": traces.get("interface"), "mqtt": traces.get("mqtt"), "usb_read": "mqtt" in traces}
+    for key, method in (("presence", "getPresenceStatus"), ("hardware", "getATBType"), ("connection", "getConnectionStatus"),
+                        ("busy", "getBusyStatus")):
+        box[key] = number(s.get("box." + method))
+    box["properties"] = properties(s.get("box.getConnectionProperties"))
+    box["problems"] = {name[4:]: error(lines) for name, lines in s.items() if name.startswith("box.")
+                       and (box["properties"] if name.endswith("Properties") else number(lines)) is None}
+    r["box"] = box
+    r["interfaces"] = interfaces(s.get("interfaces", []))
+    addresses(s.get("addresses", []), r["interfaces"])
+    r["addresses_read"] = checked(s, "addresses") is not None
+    r["routes"] = routes(checked(s, "routes"))
+    r["rules"] = sum(1 for line in checked(s, "rules") or [] if re.match(r"\d+:", line)
+                     and not re.search(r"from all lookup (local|main|default|25[345])\s*$", line))
+    dns = checked(s, "dns")
+    r["dns"] = None if dns is None else [x.strip() for x in dns if re.fullmatch(r"\s*[0-9a-fA-F.:]+(%\S+)?\s*", x)]
+    r["limited"] = "no_limit" not in s
+    r["connman"] = (s.get("connman_service") or ["not read"])[0]
+    r["services"] = services(s.get("connman.services")) if "connman.services" in s else None
+    r["services_ok"] = any(line.startswith("method return") for line in s.get("connman.services", []))
+    r["wireless"] = {m[1]: m[2] for m in (re.match(r"\s*([^:\s]+):\s+\S+\s+\S+\s+(-?\d+)", line)
+                                          for line in s.get("wireless", [])) if m}
+    return r
+
+
+# ---------- hiding
+
+def interface_name(name):
+    """Some systems put the MAC address in the name."""
+    return name if re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]{0,15}", name or "") and not re.search(r"[0-9a-fA-F]{8}", name) else HIDDEN
+
+
+def address(text):
+    try:
+        ip = ipaddress.ip_interface((text or "").split("%")[0])
+    except ValueError:
+        return HIDDEN
+    if ip.version == 6:             # may contain the MAC address
+        return "IPv6 (this link only)" if ip.ip.is_link_local else f"IPv6 {HIDDEN}"
+    shared = ip.ip in ipaddress.ip_network("100.64.0.0/10")
+    if ip.ip.is_private or ip.ip.is_link_local or shared:
+        return str(ip) if "/" in text else str(ip.ip)
+    return f"public {HIDDEN}"
+
+
+# ---------- the report
+
+def mobile_data(box):
+    """For a box that is present: "open" or "closed" data channel, "silent" (no message from it yet) or "unread"."""
+    p = box["properties"]
+    return "unread" if not p else "silent" if not p["received"] else "open" if p["available"] else "closed"
+
+
+def network(p):
+    """The mobile network the box last reported, in words."""
+    return DATA_TYPES.get(p["type"], "unknown type")
+
+
+def box_state(box):
+    """One short sentence on the telematics box."""
+    on_usb = bool(box["usb"] or box["interface"] or box["mark"])
+    if box["presence"] == 1:
+        state = mobile_data(box)
+        if state == "open":
+            return f"present, mobile data channel open, type: {network(box['properties'])}"
+        if state == "closed":
+            return f"present, no mobile data channel open now, network type: {network(box['properties'])}"
+        return "present, but it has said nothing about its mobile network yet" if state == "silent" else \
+               "present, the state of its mobile network could not be read"
+    if not box["usb_read"]:
+        return "not read" if box["presence"] is None else "absent according to the NAC's service; USB not read"
+    if box["presence"] == 0:
+        return "seen on USB, but the NAC's own service says it is absent" if on_usb else "absent: neither the NAC's service nor USB sees it"
+    if on_usb:
+        return "seen on USB, but the NAC's service for it gives no state"
+    if box["service"] == "absent":
+        return "probably absent: not seen on USB, and the NAC's service for it is not running"
+    return "not seen on USB, and the NAC's service for it " + \
+           ("was not questioned" if box["service"] == "not read" else "gives no state")
+
+
+def connected(r, kind):
+    return [x for x in r["services"] or [] if x.get("Type") == kind and x.get("State") in READY]
+
+
+def kind_of(r, name):
+    """What an interface is, in words."""
+    if name == r["box"]["interface"]:
+        return "telematics box"
+    for x in r["services"] or []:
+        if x.get("Ethernet.Interface") == name and x.get("State") in READY:
+            return {"wifi": "Wi-Fi, connected as a client", "bluetooth": "phone, by Bluetooth"}.get(x.get("Type"), "other network")
+    if name == "unifi1":
+        return "the NAC's own Wi-Fi network"
+    i = r["interfaces"].get(name)
+    return "Wi-Fi" if i and i["wifi"] else "other"
+
+
+def outside(r, kind, words):
+    if r["services"] is None or not r["services_ok"]:
+        return f"{words}: unknown, the connection manager " + \
+               ({"absent": "is not running", "not read": "was not questioned"}.get(r["connman"], "gives no answer"))
+    now = connected(r, kind)
+    if not now:
+        known = sum(1 for x in r["services"] if x.get("Type") == kind and x.get("Favorite") == "true")
+        return f"{words}: not connected" + (f" ({known} {'paired' if kind == 'bluetooth' else 'known, in reach'})" if known else "")
+    parts = []
+    for x in now:
+        strength = f", signal {x['Strength']} out of 100" if kind == "wifi" and x.get("Strength", "").isdigit() else ""
+        state = "internet checked by the NAC" if x["State"] == "online" else "internet not confirmed by the NAC"
+        parts.append(f"connected on {interface_name(x.get('Ethernet.Interface'))}{strength}, {state}")
+    return f"{words}: " + "; ".join(parts)
+
+
+def way_out(r):
+    if r["routes"] is None:
+        return "Way out to the internet: not read"
+    if not r["routes"]:
+        return "Way out to the internet: none (no default route)"
+    _, name, _ = r["routes"][0]
+    return f"Way out to the internet: {interface_name(name)} ({kind_of(r, name)})"
+
+
+def report(r):
+    box, lines = r["box"], []
+    add = lines.append
+    add("SUMMARY")
+    add(f"  Telematics box: {box_state(box)}")
+    add("  " + outside(r, "wifi", "Wi-Fi"))
+    add("  " + outside(r, "bluetooth", "Phone by Bluetooth"))
+    add("  " + way_out(r))
+    notes = []
+    version = re.search(r"\d+\.\d+\.\d+\.\d+", r["firmware"])
+    if not version or version[0] != TESTED:
+        notes.append(f"This firmware is not {TESTED}: the meaning of the box's numbers was not checked on it.")
+    if r["uptime"] is not None and r["uptime"] < 180:
+        notes.append("The NAC started less than 3 minutes ago: connections may still be coming up. Run it again.")
+    if not r["complete"]:
+        notes.append("INCOMPLETE: the link to the NAC was cut on the way. What was not read is missing or marked so.")
+    if not r["limited"]:
+        notes.append("This NAC has no usable 'timeout' command: its services were not questioned.")
+    if r["rules"]:
+        notes.append(f"{r['rules']} special routing rules exist: some traffic may take another way out.")
+    for n in notes:
+        add(f"  ! {n}")
+
+    add("")
+    add("TELEMATICS BOX")
+    add("  On USB: " + ("not read" if not box["usb_read"] else f"yes (product {box['usb']})" if re.fullmatch(r"[0-9a-f]{4}", box["usb"] or "") else "no")
+        + (f", network interface {interface_name(box['interface'])}" if box["interface"] else ""))
+    add("  The NAC's service for it: " + ("running" if box["service"].startswith(":") else "not running" if box["service"] == "absent"
+                                           else box["service"] if box["service"] in ("no answer", "not read") else "no answer"))
+    if box["presence"] is not None:
+        add(f"  Presence: {({0: 'absent', 1: 'present'}).get(box['presence'], 'unknown value')} ({box['presence']})")
+    if box["hardware"] is not None:
+        add(f"  Hardware: {'type ' + str(box['hardware']) if box['hardware'] in (1, 2, 3) else 'none identified'} ({box['hardware']})")
+    if box["connection"] is not None:
+        words = {0: "no data channel", 1: "data channel obtained", 6: "none made since the service started"}.get(box["connection"], "unknown value")
+        add(f"  The NAC's last request for mobile data: {words} ({box['connection']})")
+    if box["busy"] is not None:
+        add(f"  Box busy: {({0: 'yes', 1: 'no', 2: 'nothing received yet'}).get(box['busy'], 'unknown value')} ({box['busy']})")
+    p = box["properties"]
+    if p and p["received"] and box["presence"] == 1:
+        add(f"  Last network values: data channel {'open' if p['available'] else 'closed'}; type {p['type']} = {network(p)}; "
+            f"speed {p['speed']:g} and signal {p['signal']} (the firmware does not state their units)")
+    for name, why in box["problems"].items():
+        add(f"  {name}: {why}")
+    if (box["mqtt"] or "").isdigit():
+        add(f"  Message connections to the NAC from outside it: {box['mqtt']} (the box talks to the NAC this way)")
+
+    add("")
+    add("NETWORK INTERFACES")
+    for name, i in r["interfaces"].items():
+        traffic = f", received {size(i['rx'])}, sent {size(i['tx'])} since it came up" if i["up"] else ""
+        level = f", signal {r['wireless'][name]} dBm" if int(r["wireless"].get(name, 0)) < 0 else ""
+        add(f"  {interface_name(name)} ({kind_of(r, name)}): {'up' if i['up'] else 'down'}"
+            f"{', ' + ', '.join(address(a) for a in i['addresses']) if i['addresses'] else ''}{level}{traffic}")
+    if not r["interfaces"]:
+        add("  not read")
+    elif not r["addresses_read"]:
+        add("  addresses: not read")
+    for metric, name, via in r["routes"] or []:
+        add(f"  Default route: {interface_name(name)}{' via ' + address(via) if via else ''}, metric {metric}")
+    add("  DNS servers: " + ("not read" if r["dns"] is None else ", ".join(address(d) for d in r["dns"]) or "none"))
+
+    add("")
+    add("KNOWN TO THE CONNECTION MANAGER")
+    if r["services"] is None or not r["services_ok"]:
+        add("  " + {"absent": "not running", "not read": "not read"}.get(r["connman"], "no answer"))
+    else:
+        others = Counter(x.get("Type") for x in r["services"])
+        for kind, count in sorted((k, c) for k, c in others.items() if k):
+            on = [x for x in r["services"] if x.get("Type") == kind and x.get("State") not in ("idle", None)]
+            states = ", ".join(x["State"] for x in on if re.fullmatch(r"[a-z]+", x["State"]))
+            add(f"  {kind if re.fullmatch('[a-z]+', kind) else 'other'}: {count} listed" + (f", state: {states}" if states else ", none in use"))
+        if not r["services"]:
+            add("  nothing")
+    add("")
+    add(f"NAC: firmware {version[0] if version else 'unknown'}"
+        + (f", on for {r['uptime'] / 60:.0f} min" if r["uptime"] is not None else "")
+        + (f", load {r['load']}" if re.fullmatch(r"[\d.]+", r["load"]) else ""))
+    return "\n".join(lines) + "\n"
+
+
+def size(text):
+    if not text.isdigit():
+        return "?"
+    n = int(text)
+    return f"{n} B" if n < 1000 else f"{n / 1e3:.0f} KB" if n < 1e6 else f"{n / 1e6:.1f} MB"
+
+
+# ---------- the optional test
+
+def testable(r):
+    """Wi-Fi or phone connections in use, never the box and never anything else."""
+    found = []
+    for x in connected(r, "wifi") + connected(r, "bluetooth"):
+        name = x.get("Ethernet.Interface", "")
+        if re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]{0,14}", name) and not name.startswith(("usb", "eth")) \
+                and name != r["box"]["interface"] and name in r["interfaces"] and name not in found:
+            found.append(name)
+    return found
+
+
+def test(nac, r):
+    names = testable(r)
+    if not r["complete"]:
+        return "TEST\n  Not done: the report is incomplete.\n"
+    if not names:
+        return "TEST\n  Not done: no Wi-Fi or phone connection to test. The telematics box is never used for it.\n"
+    lines = ["TEST (5 pings to 1.1.1.1, each tied to one interface)"]
+    for name in names:
+        s = nac.script(f"test {name}")
+        text = "\n".join(s.get("ping", []))
+        got = re.search(r"(\d+) packets transmitted, (\d+) (?:packets )?received", text)
+        times = re.search(r"= ([\d.]+)/([\d.]+)/([\d.]+)", text)
+        if "refused" in s:
+            verdict = "not done: the NAC could not make sure that it is a Wi-Fi or Bluetooth link"
+        elif not got:
+            verdict = "could not be sent" if "end" in s else "cut on the way"
+        elif got[2] == "0":
+            verdict = "no reply. No internet this way, or a network that blocks pings"
+        else:
+            verdict = f"{got[2]} replies out of {got[1]}" + (f", {float(times[2]):.0f} ms on average, {float(times[3]):.0f} ms at worst" if times else "")
+        lines.append(f"  {interface_name(name)} ({kind_of(r, name)}): {verdict}")
+    return "\n".join(lines) + "\n"
+
+
+# ---------- during a drive
+
+def one_line(r):
+    box, p = r["box"], r["box"]["properties"]
+    data = mobile_data(box) if box["presence"] == 1 else None
+    if data in ("open", "closed"):
+        kind = DATA_TYPES[p["type"]] if p["type"] in range(1, 6) else f"type {p['type']}"
+        state = kind + (", data channel open" if data == "open" else ", no data channel")
+    elif data:
+        state = "silent" if data == "silent" else "unknown"
+    else:
+        state = "absent" if box["presence"] == 0 else "unknown"
+    numbers = f" (signal {p['signal']}, speed {p['speed']:g})" if data in ("open", "closed") else ""
+    wifi = "connected" if connected(r, "wifi") else "no" if r["services_ok"] else "unknown"
+    phone = "connected" if connected(r, "bluetooth") else "no" if r["services_ok"] else "unknown"
+    way = kind_of(r, r["routes"][0][1]) if r["routes"] else "unknown" if r["routes"] is None else "none"
+    return {"Box": state, "Wi-Fi": wifi, "Phone": phone, "Way out": way}, numbers
+
+
+def summary(seen, signals, missed, minutes):
+    lines = [f"SUMMARY OF {sum(seen['Box'].values()) + missed} READINGS IN {minutes:.1f} MIN" + (f", {missed} without an answer" if missed else "")]
+    for what, counts in seen.items():
+        total = sum(counts.values())
+        lines.append(f"  {what}: " + "; ".join(f"{k} {100 * n / total:.0f} %" for k, n in counts.most_common()))
+    if signals:
+        s = sorted(signals)
+        lines.append(f"  Box signal: lowest {s[0]}, middle {s[len(s) // 2]}, highest {s[-1]} (unit not stated by the firmware)")
+    return "\n".join(lines) + "\n"
+
+
+def watch(nac, every):
+    """Readings are kept in this laptop's memory; minutes since the start are shown, never the time of day."""
+    start, done = time.monotonic(), []
+    seen, signals, missed = {k: Counter() for k in ("Box", "Wi-Fi", "Phone", "Way out")}, [], 0
+    pause = 10
+    print(f"One reading every {every} s. Ctrl+C ends it and gives the summary.\n", flush=True)
+    try:
+        while True:
+            began = time.monotonic()
+            stamp = f"{(began - start) / 60:6.1f} min  "
+            try:
+                r = understand(nac.script())
+                if not r["complete"]:
+                    raise NoAnswer
+                states, numbers = one_line(r)
+                for k, v in states.items():
+                    seen[k][v] += 1
+                if numbers:
+                    signals.append(r["box"]["properties"]["signal"])
+                stuck = "no answer" in (r["box"]["service"], r["connman"]) or "no answer in time" in r["box"]["problems"].values()
+                pause = min(120, pause * 2) if stuck else 10
+                if nac.base[1] != "-oBatchMode=yes":
+                    nac.base.insert(1, "-oBatchMode=yes")       # never ask for a password during the drive
+                line = stamp + "; ".join(f"{k}: {v}{numbers if k == 'Box' else ''}" for k, v in states.items())
+            except NoAnswer:
+                missed += 1
+                line = stamp + "no answer from the NAC"
+                pause = min(120, pause * 2)
+            done.append(line)
+            print(line, flush=True)
+            time.sleep(max(pause, every - (time.monotonic() - began)))     # a NAC in trouble is asked less often
+    except KeyboardInterrupt:
+        print()
+    return "\n".join(done) + "\n\n" + (summary(seen, signals, missed, (time.monotonic() - start) / 60) if seen["Box"]
+                                       else "No reading succeeded.\n")
+
+
+def save(folder, text):
+    folder.mkdir(parents=True, exist_ok=True)
+    last = max([int(m[1]) for m in (re.fullmatch(r"net-check-(\d+)\.txt", f.name) for f in folder.iterdir()) if m], default=0)
+    path = folder / f"net-check-{last + 1:03d}.txt"         # no date: a report may be shared
+    path.write_text(text, encoding="utf-8")
+    print(f"\nSaved in {path}")
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("--host", default=os.environ.get("NAC_HOST", "192.168.4.2"))
+    a.add_argument("--to", type=Path, default=HERE / "reports")
+    a.add_argument("--every", type=int, default=30)
+    mode = a.add_mutually_exclusive_group()
+    mode.add_argument("--watch", action="store_true")
+    mode.add_argument("--test", action="store_true")
+    o = a.parse_args()
+    if o.every < 10:
+        a.error("--every: 10 seconds at least, to spare the NAC")
+    nac = Nac(o.host, keep=o.every + 30)
+    try:
+        if o.watch:
+            text = watch(nac, o.every)
+            print(text[text.rindex("\n\n") + 2:], end="")
+            complete = True
+        else:
+            r = understand(nac.script())
+            text, complete = report(r), r["complete"]
+            print(text, end="", flush=True)
+            if o.test:
+                result = test(nac, r)
+                print("\n" + result, end="")
+                text += "\n" + result
+        save(o.to, text)
+        return 0 if complete else 1
+    except NoAnswer as e:
+        sys.exit(str(e))
+    finally:
+        nac.close()
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)
