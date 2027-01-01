@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """drivelog - the laptop side of drive_logger, over the same Wi-Fi as the NAC.
 
+  ./drivelog check       can it be installed on this NAC? changes nothing
   ./drivelog install     check the NAC, then install and start the logger
   ./drivelog status      is it recording? how much memory and processor time does it use?
   ./drivelog pull        copy the new recordings here, check them, and list the drives
@@ -8,7 +9,8 @@
   ./drivelog off | on    stop it for good | start it again
   ./drivelog uninstall   remove it (add --purge to delete the recordings left on the NAC)
 
-Options: --host ADDRESS (default 192.168.4.2), --to FOLDER (default: recordings/ next to this file)
+Options: --host ADDRESS (default 192.168.4.2), --to FOLDER (default: recordings/ next to this file),
+--untested-firmware (check and install: accept another version than the one tested)
 """
 import argparse
 import hashlib
@@ -53,7 +55,7 @@ class Nac:
         self.folder.cleanup()
 
 
-def install(nac):
+def install(nac, untested, only_check):
     files = [HERE / "bin/drive_logger", HERE / "scripts/drive-logger.service", HERE / "scripts/00_preflight_check.sh",
              HERE / "scripts/02_apply_drive_logger.sh", HERE / "scripts/99_rollback.sh"]
     for f in files:
@@ -66,21 +68,29 @@ def install(nac):
         answer = nac.run(f"cat > {there} && sha256sum {there}", data)
         if answer.split()[:1] != [hashlib.sha256(data).hexdigest().encode()]:
             sys.exit(f"{f.name} arrived damaged, nothing was installed. Try again.")
-    print(nac.run("sh /tmp/drive_logger_setup/02_apply_drive_logger.sh 2>&1").decode(), end="")
-    nac.run("rm -rf /tmp/drive_logger_setup")
+    script = "00_preflight_check.sh" if only_check else "02_apply_drive_logger.sh"
+    try:
+        print(nac.run(f"chmod +x /tmp/drive_logger_setup/drive_logger; sh /tmp/drive_logger_setup/{script} "
+                      + ("--untested-firmware " if untested else "") + "2>&1").decode(), end="")
+    finally:
+        nac.run("rm -rf /tmp/drive_logger_setup", check=False)
+    if only_check:
+        return
     time.sleep(6)
     status(nac)
 
 
 def status(nac):
     out = nac.run(f"systemctl is-active {UNIT}; echo; cat /run/drive_logger.status 2>/dev/null; "
-                  f"[ -e {NAC_DIR}/disabled ] && echo disabled=1; "
+                  f"[ -e {NAC_DIR}/disabled ] && echo \"disabled=$(cat {NAC_DIR}/disabled)\"; "
                   f"echo files=$(ls {NAC_DIR} 2>/dev/null | grep -c '^drive-.*log$'); "
+                  "awk '$3 == \"mmcblk1\" { printf \"emmc_kb=%d\\n\", $10 / 2 }' /proc/diskstats; "
+                  "sed -n 's/^VERSION_ID=\"*\\([^\"]*\\)\"*$/firmware=\\1/p' /etc/os-release; "
                   f"echo size_kb=$(du -sk {NAC_DIR} 2>/dev/null | cut -f1)", check=False).decode()
     active = out.startswith("active")
     v = dict(l.split("=", 1) for l in out.splitlines() if "=" in l)
     if "disabled" in v:
-        print("Logger: switched off ('./drivelog on' starts it again)")
+        print(f"Logger: switched {'itself off: ' + v['disabled'] if v['disabled'] else 'off'} ('./drivelog on' starts it again)")
     elif "state" not in v:
         print("Logger: not installed, or not started since the NAC was switched on")
     elif not active and not v["state"].startswith(("stopped", "switched")):
@@ -92,7 +102,10 @@ def status(nac):
         print(f"  running for {up // 60} min {up % 60:02d} s, {100 * cpu / 1000 / max(up, 1):.2f} % of one core, "
               f"{int(v['memory_kb']) / 1024:.1f} MB of memory")
         print(f"  {v['signals']} signals followed, {v['refused']} refused; {v['lines']} lines, {v['dropped']} lost; "
-              f"{int(v['saved_bytes']) / 1024:.0f} KB written since it started")
+              f"{int(v['saved_bytes']) / 1024:.0f} KB saved in {v.get('saves', '?')} writes")
+    if "emmc_kb" in v:
+        print(f"  for comparison, the whole NAC wrote {int(v['emmc_kb']) / 1024:.1f} MB to this memory since it was switched on")
+    print(f"  firmware {v.get('firmware', 'unknown')}")
     print(f"  {v.get('files', 0)} recordings on the NAC, {v.get('size_kb') or 0} KB (32 MB at most)")
 
 
@@ -102,10 +115,13 @@ def pull(nac, folder):
     # what is still in memory first; then the list: size, checksum, name
     listing = nac.run(f"systemctl is-active {UNIT} >/dev/null && kill -USR1 $(pidof drive_logger) 2>/dev/null && sleep 2; "
                       f"cd {NAC_DIR} 2>/dev/null || exit 0; "
-                      "for f in drive-*.log; do [ -f \"$f\" ] && echo $(wc -c < \"$f\") $(sha256sum \"$f\"); done; true").decode()
-    wanted = []
+                      "for f in drive-*.log; do [ -f \"$f\" ] && echo $(wc -c < \"$f\") $(nice -n 19 sha256sum \"$f\"); done; true").decode()
+    wanted, total = [], 0
     for l in listing.splitlines():
+        if len(l.split()) != 3:
+            continue        # deleted meanwhile to make room
         size, digest, name = l.split()
+        total += 1
         mine = raw / name
         if NAME.fullmatch(name) and not (mine.exists() and hashlib.sha256(mine.read_bytes()).hexdigest() == digest):
             wanted.append((name, int(size), digest))
@@ -118,10 +134,12 @@ def pull(nac, folder):
         part = raw / (name + ".part")
         part.write_bytes(data)
         os.replace(part, raw / name)
-    print(f"{len(wanted) - len(bad)} recordings copied and checked, {len(listing.splitlines()) - len(wanted)} already here.")
+    print(f"{len(wanted) - len(bad)} recordings copied and checked, {total - len(wanted)} already here.")
     if bad:
         print(f"{len(bad)} changed or were cut on the way, run pull again: {', '.join(bad)}")
     show(folder)
+    if nac.run(f"[ -e {NAC_DIR}/disabled ] && echo off; true"):
+        print("Nothing new is being recorded: the logger is switched off (see './drivelog status').")
     return not bad
 
 
@@ -214,18 +232,19 @@ def show(folder):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, usage="drivelog COMMAND")
-    p.add_argument("command", choices=["install", "status", "pull", "show", "on", "off", "uninstall"])
+    p.add_argument("command", choices=["check", "install", "status", "pull", "show", "on", "off", "uninstall"])
     p.add_argument("--host", default=os.environ.get("NAC_HOST", "192.168.4.2"))
     p.add_argument("--to", type=Path, default=HERE / "recordings")
     p.add_argument("--purge", action="store_true")
+    p.add_argument("--untested-firmware", action="store_true")
     a = p.parse_args()
     if a.command == "show":
         show(a.to)
         return 0
     nac = Nac(a.host)
     try:
-        if a.command == "install":
-            install(nac)
+        if a.command in ("check", "install"):
+            install(nac, a.untested_firmware, a.command == "check")
         elif a.command == "status":
             status(nac)
         elif a.command == "pull":
@@ -233,7 +252,7 @@ def main():
         elif a.command in ("on", "off") and not nac.run(f"[ -x {NAC_DIR}/drive_logger ] && echo yes", check=False):
             sys.exit("The logger is not installed on this NAC.")
         elif a.command == "off":
-            nac.run(f"touch {NAC_DIR}/disabled && systemctl stop {UNIT}")
+            nac.run(f"touch {NAC_DIR}/disabled && sync && systemctl stop {UNIT}")
             print("Logger off. It stays off when the NAC restarts.")
         elif a.command == "on":
             nac.run(f"rm -f {NAC_DIR}/disabled {NAC_DIR}/starts && systemctl start {UNIT}")

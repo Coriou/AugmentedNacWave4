@@ -42,7 +42,11 @@
 #define MSG_MAX_10S 3000        /* 300 messages a second: several times what the list can produce */
 #define CPU_MAX_MS 3000         /* per minute: 5 % of one core */
 #define BOOT_OK_MS 180000       /* running that long proves that the NAC started well */
-#define BAD_STARTS 3
+#define BAD_STARTS 5
+#define REPLY_MS 2000           /* longest wait for an answer to a subscription: a stop can take that long */
+#define LATE_MS 10000           /* the loop runs at least once a second: this late, the NAC is overloaded */
+#define LATE_MAX 3
+#define LOW_SPACE "less than 150 MB free"
 #define STATUS "/run/drive_logger.status"
 
 static const short LIST[] = {
@@ -69,7 +73,7 @@ static int quitting, proven;             /* under lock */
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t wake = PTHREAD_COND_INITIALIZER;
 static const char *write_error;         /* under lock */
-static long written_total;              /* under lock */
+static long written_total, saves;       /* under lock */
 
 static volatile sig_atomic_t stop_asked, flush_asked;
 static long long first_unsaved, wall_offset, started;
@@ -158,7 +162,7 @@ static const char *save(const char *data, int len)
     static long size;
     struct statvfs fs;
     if (statvfs(dir, &fs)) return "cannot read the free space";
-    if ((long long)fs.f_bavail * fs.f_frsize < FREE_MIN) return "less than 150 MB free";
+    if ((long long)fs.f_bavail * fs.f_frsize < FREE_MIN) return LOW_SPACE;
     if (file >= 0 && size + len > FILE_MAX) { close(file); file = -1; }
     if (file < 0 && (file = open_file(&size)) < 0) return "cannot create a file";
     while (len > 0) {
@@ -188,7 +192,7 @@ static void *writer(void *unused)
         pthread_mutex_unlock(&lock);
         const char *error = save(buffers[b], len);
         pthread_mutex_lock(&lock);
-        if (error) write_error = error; else written_total += len;
+        if (error) write_error = error; else { written_total += len; saves++; }
         writing = -1;
         if (error) break;
     }
@@ -316,12 +320,14 @@ static void drain(DBusConnection *c)
 
 static void pause_ms(int ms) { struct timespec t = { ms / 1000, ms % 1000 * 1000000L }; nanosleep(&t, NULL); }
 
-/* Each getSockAddress makes SensorFramework open one more server: one successful call per run, never more. */
+/* Each getSockAddress makes SensorFramework open one more server, even if its answer comes too late for us: one
+ * successful call per run, and two unanswered ones at most. */
 static DBusConnection *connect_sensors(void)
 {
     char address[128] = "";
     DBusError e;
-    for (int attempt = 0; attempt < 24 && !*address && !stop_asked; attempt++) {
+    int unanswered = 0;
+    for (int attempt = 0; attempt < 24 && !*address && unanswered < 2; attempt++) {
         if (attempt) pause_ms(5000);
         dbus_error_init(&e);
         DBusConnection *bus = dbus_bus_get_private(DBUS_BUS_SYSTEM, &e);
@@ -336,6 +342,7 @@ static DBusConnection *connect_sensors(void)
                 dbus_message_iter_get_basic(&it, &s);
                 snprintf(address, sizeof address, "%s", s);
             }
+            if (!r && e.name && !strcmp(e.name, "org.freedesktop.DBus.Error.NoReply")) unanswered++;
             if (r) dbus_message_unref(r);
             if (q) dbus_message_unref(q);
             dbus_connection_close(bus);
@@ -351,20 +358,22 @@ static DBusConnection *connect_sensors(void)
     return c;
 }
 
+/* 1 accepted, 0 number unknown to SensorFramework, -1 no proper answer */
 static int subscribe(DBusConnection *c, int32_t id)
 {
     DBusMessageIter it, list;
     DBusError e;
-    int known = 0;
+    int known = -1;
     DBusMessage *q = dbus_message_new_method_call(NULL, "/com/contiautomotive/sensorserver",
                                                   "com.contiautomotive.sensor.ISensorServer", "registerFor");
-    if (!q) return 0;
+    if (!q) return -1;
     dbus_error_init(&e);
     dbus_message_iter_init_append(q, &it);
     if (dbus_message_iter_open_container(&it, DBUS_TYPE_ARRAY, "i", &list) &&
         dbus_message_iter_append_basic(&list, DBUS_TYPE_INT32, &id) && dbus_message_iter_close_container(&it, &list)) {
-        DBusMessage *r = dbus_connection_send_with_reply_and_block(c, q, 5000, &e);
+        DBusMessage *r = dbus_connection_send_with_reply_and_block(c, q, REPLY_MS, &e);
         if (r) { known = 1; dbus_message_unref(r); }
+        else if (e.name && !strcmp(e.name, "org.freedesktop.DBus.Error.InvalidArgs")) known = 0;
     }
     dbus_error_free(&e);
     dbus_message_unref(q);
@@ -374,33 +383,36 @@ static int subscribe(DBusConnection *c, int32_t id)
 static void status(void)
 {
     struct rusage u;
-    long saved;
+    long saved, times;
     FILE *f = fopen(STATUS ".new", "we");
     if (!f) return;
     getrusage(RUSAGE_SELF, &u);
     pthread_mutex_lock(&lock);
     saved = written_total;
+    times = saves;
     pthread_mutex_unlock(&lock);
-    fprintf(f, "state=%s\nuptime_s=%lld\nsignals=%d\nrefused=%d\nmessages=%lu\nlines=%lu\ndropped=%lu\nsaved_bytes=%ld\n"
+    fprintf(f, "state=%s\nuptime_s=%lld\nsignals=%d\nrefused=%d\nmessages=%lu\nlines=%lu\ndropped=%lu\nsaved_bytes=%ld\nsaves=%ld\n"
                "unsaved_bytes=%d\ncpu_ms=%ld\nmemory_kb=%ld\n",
-            state, (now_ms(CLOCK_MONOTONIC) - started) / 1000, N - refused, refused, messages, lines, dropped, saved,
+            state, (now_ms(CLOCK_MONOTONIC) - started) / 1000, N - refused, refused, messages, lines, dropped, saved, times,
             used, (u.ru_utime.tv_sec + u.ru_stime.tv_sec) * 1000L + (u.ru_utime.tv_usec + u.ru_stime.tv_usec) / 1000,
             u.ru_maxrss);
     if (!fclose(f)) rename(STATUS ".new", STATUS);
 }
 
-/* Counts the starts that did not last. After BAD_STARTS in a row the logger switches itself off for good. */
+/* Counts the starts since the last run that lasted BOOT_OK_MS. A short run that ends cleanly counts too: a NAC that
+ * restarts because of us also stops us cleanly. At BAD_STARTS the logger switches itself off for good.
+ * 0 go on, 1 too many, -1 cannot write here. */
 static int too_many_bad_starts(const char *disabled)
 {
     char c = '0';
     int f = open(starts, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
-    if (f < 0) return 1;
+    if (f < 0) return -1;
     if (read(f, &c, 1) != 1 || c < '0' || c > '9') c = '0';
     if (c - '0' >= BAD_STARTS) {
         close(f);
         f = open(disabled, O_WRONLY | O_CREAT | O_CLOEXEC, 0600);
         if (f >= 0) {
-            static const char why[] = "3 starts in a row ended within 3 minutes\n";
+            static const char why[] = "5 starts in a row lasted less than 3 minutes\n";
             if (write(f, why, sizeof why - 1) < 0) { /* the empty file is enough */ }
             fsync(f);
             close(f);
@@ -410,7 +422,7 @@ static int too_many_bad_starts(const char *disabled)
     c++;
     int bad = pwrite(f, &c, 1, 0) != 1 || fsync(f);
     close(f);
-    return bad;
+    return bad ? -1 : 0;
 }
 
 int main(int argc, char **argv)
@@ -428,11 +440,12 @@ int main(int argc, char **argv)
     if (!access(disabled, F_OK)) return 0;
 
     struct sigaction a = { .sa_handler = on_signal };
-    sigaction(SIGTERM, &a, NULL); sigaction(SIGINT, &a, NULL); sigaction(SIGUSR1, &a, NULL);
+    sigaction(SIGUSR1, &a, NULL);
     signal(SIGPIPE, SIG_IGN);
     started = now_ms(CLOCK_MONOTONIC);
-    if (too_many_bad_starts(disabled)) {
-        snprintf(state, sizeof state, "switched itself off after bad starts");
+    int refusal = too_many_bad_starts(disabled);
+    if (refusal) {
+        snprintf(state, sizeof state, refusal > 0 ? "switched itself off after bad starts" : "stopped: cannot write to the data partition");
         status();
         return 0;
     }
@@ -448,15 +461,18 @@ int main(int argc, char **argv)
     if (pthread_create(&thread, &attr, writer, NULL)) return 0;
     pthread_sigmask(SIG_SETMASK, &old, NULL);
 
+    /* until here SIGTERM ends the process at once: there is nothing to save yet */
     DBusConnection *c = connect_sensors();
+    sigaction(SIGTERM, &a, NULL); sigaction(SIGINT, &a, NULL);
     const char *end = c ? NULL : "no answer from SensorFramework";
     if (c) {
         note_clock(now_ms(CLOCK_MONOTONIC));
         for (int i = 0; i < N && !stop_asked; i++) {
-            if (!subscribe(c, LIST[i])) { refused++; line("# refused %d\n", LIST[i]); }
+            int known = subscribe(c, LIST[i]);
+            if (known < 0) { end = "SensorFramework did not answer a subscription"; break; }
+            if (!known) { refused++; line("# refused %d\n", LIST[i]); }
             drain(c);
             pause_ms(20);
-            if (!dbus_connection_get_is_connected(c)) break;
         }
         if (refused == N) end = "every signal refused";
     }
@@ -466,11 +482,15 @@ int main(int argc, char **argv)
     long long next_status = started + 10000, minute = now_ms(CLOCK_MONOTONIC);
     unsigned long messages_before = messages;
     long cpu_before = -1;
-    int loud = 0, busy = 0;
+    int loud = 0, busy = 0, late = 0;
+    long long last_loop = now_ms(CLOCK_MONOTONIC);
     while (!end && !stop_asked) {
         if (!dbus_connection_read_write(c, any_pending() ? SAMPLE_MS / 2 : 1000)) { drain(c); end = "SensorFramework closed the link"; break; }
         drain(c);
         long long now = now_ms(CLOCK_MONOTONIC);
+        /* messages wait in SensorFramework's memory when we do not run: better to leave than to let them pile up */
+        if (now - last_loop > LATE_MS && ++late >= LATE_MAX) end = "the NAC is too busy";
+        last_loop = now;
         for (int i = 0; i < 2; i++) if (!fast && values[i].pending && now - sampled_at[i] >= SAMPLE_MS) put(i, now);
         if (used && (flush_asked || used > FLUSH_BYTES || now - first_unsaved >= FLUSH_MS)) { note_clock(now); hand_over(); }
         if (!used) flush_asked = 0;
@@ -496,14 +516,14 @@ int main(int argc, char **argv)
         }
     }
 
-    /* leave the server first, then save what is left: at most 5 s, whatever the disk does */
+    /* leave the server first, then save what is left: at most 2 s, whatever the disk does */
     if (c) { dbus_connection_close(c); dbus_connection_unref(c); }
     if (used || lines) {
         line("# end %lld %s\n", now_ms(CLOCK_MONOTONIC), end ? end : "stopped");
         if (dropped) line("# dropped %lu\n", dropped);
     }
-    alarm(5);                                           /* default action: the kernel ends the process */
-    for (int i = 0; i < 400 && used; i++) {
+    alarm(2);                                           /* default action: the kernel ends the process */
+    for (int i = 0; i < 180 && used; i++) {
         pthread_mutex_lock(&lock);
         int failed = write_error != NULL;
         pthread_mutex_unlock(&lock);
@@ -516,7 +536,7 @@ int main(int argc, char **argv)
     pthread_cond_signal(&wake);
     pthread_mutex_unlock(&lock);
     pthread_join(thread, NULL);
-    unlink(starts);                                     /* a clean end, whatever the reason */
+    if (end && !strcmp(end, LOW_SPACE)) unlink(starts);     /* says nothing about the health of the NAC */
     snprintf(state, sizeof state, "stopped: %s", end ? end : "asked to");
     status();
     return 0;

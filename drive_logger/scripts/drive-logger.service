@@ -10,15 +10,20 @@ Type=simple
 ExecStart=/mnt/mmc_ovip_rw/drive_logger/drive_logger /mnt/mmc_ovip_rw/drive_logger
 # Never restarted: if it stops, the NAC goes on without it until the next start
 Restart=no
+# A quarter of a normal service's share of the processor when all are busy. Not less: what it has not read yet waits
+# in SensorFramework's memory.
+CPUShares=256
 Nice=19
-IOSchedulingClass=idle
+# Last of the normal class. Not "idle": other programs share this partition's journal and could wait for our write.
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
 # First process to go if memory runs out
 OOMScoreAdjust=1000
 LimitAS=33554432
 LimitFSIZE=8388608
 LimitNOFILE=32
 LimitCORE=0
-TimeoutStopSec=8
+TimeoutStopSec=5
 StandardOutput=null
 StandardError=null
 
