@@ -1,5 +1,5 @@
 [Unit]
-Description=Drive logger (parking signals, read only)
+Description=Drive logger (car signals, read only)
 ConditionPathExists=!/run/prohibit_service_start
 ConditionPathExists=!/mnt/mmc_ovip_rw/drive_logger/disabled
 ConditionPathExists=/mnt/mmc_ovip_rw/drive_logger/drive_logger

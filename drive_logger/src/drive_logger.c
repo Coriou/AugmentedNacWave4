@@ -1,4 +1,4 @@
-/* drive_logger: records the parking-related car signals the NAC already receives. Read only.
+/* drive_logger: records the car signals the NAC already receives about parking, Stop & Start, lane keeping, seat massage and lighting. Read only.
  *
  *   drive_logger DIR        DIR must be on a data partition, never on the system one
  *
@@ -59,6 +59,9 @@ static const short LIST[] = {
     489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501,    /* Park Assist and side obstacles */
     502, 503, 504, 505, 506, 507, 508, 509, 510, 511,
     568, 595, 621,                                                      /* trailer, sensors switched on or off */
+    627, 628, 815,                                                      /* Stop & Start and lane keeping: button lights, state */
+    825, 826, 827, 828, 829, 830, 835, 836,                             /* seat massage: type, strength, button, state */
+    517, 538, 551, 552,                                                 /* coloured lighting: 517 = the next three are valid */
 };
 #define N ((int)(sizeof LIST / sizeof *LIST))
 
